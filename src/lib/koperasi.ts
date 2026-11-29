@@ -1,0 +1,109 @@
+export type Member = { id: string; code: number; name: string; username: string | null; user_id: string | null };
+export type Saving = { id: string; member_id: string; year: number; month: number; paid_date: string | null; wajib: number; tabungan: number; deposit: number; method: string | null; note: string | null };
+export type AnnualDeposit = { id: string; member_id: string; year: number; paid_date: string | null; amount: number; status: string | null; method: string | null };
+export type Loan = { id: string; member_id: string; amount: number; tenor_months: number; loan_date: string | null; start_date: string | null; end_date: string | null; note: string | null };
+export type LoanPayment = { id: string; loan_id: string; member_id: string; pay_date: string | null; pokok: number; bunga: number; denda: number; method: string | null; note: string | null };
+export type LoanHistory = { id: string; member_id: string; date: string; amount: number; bunga: number; denda: number; note: string | null };
+
+export type KopData = {
+  members: Member[];
+  savings: Saving[];
+  deposits: AnnualDeposit[];
+  loans: Loan[];
+  payments: LoanPayment[];
+  history: LoanHistory[];
+};
+
+export const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+export const rupiah = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
+export const tanggal = (d: string | null) =>
+  d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—";
+
+export type LoanSummary = Loan & {
+  payments: LoanPayment[];
+  paidPokok: number;
+  totalBunga: number;
+  totalDenda: number;
+  remaining: number;
+  active: boolean;
+  installment: number;
+};
+
+/** Sisa pinjaman = nominal − total pokok yang sudah dibayar; aktif selama sisa > 0. */
+export function summarizeLoan(loan: Loan, payments: LoanPayment[]): LoanSummary {
+  const ps = payments.filter((p) => p.loan_id === loan.id).sort((a, b) => (a.pay_date ?? "").localeCompare(b.pay_date ?? ""));
+  const paidPokok = ps.reduce((s, p) => s + Number(p.pokok), 0);
+  const remaining = Math.max(0, Number(loan.amount) - paidPokok);
+  return {
+    ...loan,
+    payments: ps,
+    paidPokok,
+    totalBunga: ps.reduce((s, p) => s + Number(p.bunga), 0),
+    totalDenda: ps.reduce((s, p) => s + Number(p.denda), 0),
+    remaining,
+    active: remaining > 0,
+    installment: Number(loan.amount) / Math.max(1, loan.tenor_months),
+  };
+}
+
+export const savingTotal = (s: Saving) => Number(s.wajib) + Number(s.tabungan) + Number(s.deposit);
+
+export function memberTotals(memberId: string, data: KopData) {
+  const sv = data.savings.filter((s) => s.member_id === memberId);
+  const loans = data.loans.filter((l) => l.member_id === memberId).map((l) => summarizeLoan(l, data.payments));
+  return {
+    wajib: sv.reduce((s, x) => s + Number(x.wajib), 0),
+    tabungan: sv.reduce((s, x) => s + Number(x.tabungan), 0),
+    deposit: sv.reduce((s, x) => s + Number(x.deposit), 0),
+    simpanan: sv.reduce((s, x) => s + savingTotal(x), 0),
+    annualDeposit: data.deposits.filter((d) => d.member_id === memberId).reduce((s, d) => s + Number(d.amount), 0),
+    loans,
+    activeLoans: loans.filter((l) => l.active),
+    remaining: loans.reduce((s, l) => s + l.remaining, 0),
+  };
+}
+
+export type KasRow = {
+  month: number;
+  simpanan: number;
+  deposit: number;
+  bunga: number;
+  denda: number;
+  pokok: number;
+  pinjamanKeluar: number;
+  saldo: number;
+};
+
+const ym = (d: string | null) => (d ? { y: Number(d.slice(0, 4)), m: Number(d.slice(5, 7)) } : null);
+
+/**
+ * Kas per bulan untuk satu tahun. Masuk: simpanan (wajib+tabungan+deposit), deposit tahunan,
+ * angsuran pokok, bunga, denda (angsuran + mutasi). Keluar: pinjaman baru. Saldo berjalan
+ * dimulai dari akumulasi semua tahun sebelumnya.
+ */
+export function computeKas(data: KopData, year: number) {
+  const net = (y: number, m: number) => {
+    const r = { simpanan: 0, deposit: 0, bunga: 0, denda: 0, pokok: 0, pinjamanKeluar: 0 };
+    for (const s of data.savings) if (s.year === y && s.month === m) r.simpanan += savingTotal(s);
+    for (const d of data.deposits) { const t = ym(d.paid_date); if (t && t.y === y && t.m === m) r.deposit += Number(d.amount); }
+    for (const p of data.payments) { const t = ym(p.pay_date); if (t && t.y === y && t.m === m) { r.pokok += Number(p.pokok); r.bunga += Number(p.bunga); r.denda += Number(p.denda); } }
+    for (const h of data.history) { const t = ym(h.date); if (t && t.y === y && t.m === m) { r.bunga += Number(h.bunga); r.denda += Number(h.denda); } }
+    for (const l of data.loans) { const t = ym(l.loan_date); if (t && t.y === y && t.m === m) r.pinjamanKeluar += Number(l.amount); }
+    return r;
+  };
+  const flow = (r: ReturnType<typeof net>) => r.simpanan + r.deposit + r.bunga + r.denda + r.pokok - r.pinjamanKeluar;
+  const years = new Set<number>();
+  for (const s of data.savings) years.add(s.year);
+  for (const x of [...data.deposits.map((d) => d.paid_date), ...data.payments.map((p) => p.pay_date), ...data.history.map((h) => h.date), ...data.loans.map((l) => l.loan_date)]) {
+    const t = ym(x); if (t) years.add(t.y);
+  }
+  let saldo = 0;
+  for (const y of years) if (y < year) for (let m = 1; m <= 12; m++) saldo += flow(net(y, m));
+  const opening = saldo;
+  const rows: KasRow[] = [];
+  for (let m = 1; m <= 12; m++) { const r = net(year, m); saldo += flow(r); rows.push({ month: m, ...r, saldo }); }
+  return { opening, rows, closing: saldo, years: [...years].sort() };
+}
+
+export const usernameToEmail = (u: string) => (u.includes("@") ? u.trim().toLowerCase() : `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@kss.local`);

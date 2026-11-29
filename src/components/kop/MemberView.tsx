@@ -1,0 +1,115 @@
+import { useMemo, useState } from "react";
+import { Stat } from "./Stat";
+import { LoanCard } from "./LoanCard";
+import { MONTHS, memberTotals, rupiah, savingTotal, tanggal, type KopData, type Member } from "@/lib/koperasi";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export function YearPicker({ years, value, onChange }: { years: number[]; value: number; onChange: (y: number) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {years.map((y) => (
+        <button key={y} type="button" onClick={() => onChange(y)}
+          className={y === value ? "rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground" : "rounded-full border px-3 py-1 text-sm text-muted-foreground hover:text-foreground"}>
+          {y}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function MemberView({ member, data }: { member: Member; data: KopData }) {
+  const t = memberTotals(member.id, data);
+  const years = useMemo(() => {
+    const ys = new Set(data.savings.filter((s) => s.member_id === member.id).map((s) => s.year));
+    ys.add(new Date().getFullYear());
+    return [...ys].sort((a, b) => b - a);
+  }, [data.savings, member.id]);
+  const [year, setYear] = useState(years[0] ?? new Date().getFullYear());
+  const rows = data.savings.filter((s) => s.member_id === member.id && s.year === year);
+  const deposits = data.deposits.filter((d) => d.member_id === member.id);
+  const history = data.history.filter((h) => h.member_id === member.id).sort((a, b) => b.date.localeCompare(a.date));
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <p className="text-sm text-muted-foreground">Anggota #{String(member.code).padStart(2, "0")}</p>
+        <h1 className="text-4xl">{member.name}</h1>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat tone="primary" label="Total simpanan" value={rupiah(t.simpanan)} hint="Wajib + tabungan + deposit" />
+        <Stat label="Simpanan wajib" value={rupiah(t.wajib)} />
+        <Stat label="Deposit tahunan" value={rupiah(t.annualDeposit)} />
+        <Stat label="Sisa pinjaman aktif" value={rupiah(t.remaining)} hint={`${t.activeLoans.length} pinjaman aktif`} />
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl">Pinjaman aktif</h2>
+        {t.activeLoans.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pinjaman aktif.</p>
+        ) : (
+          t.activeLoans.map((l) => <LoanCard key={l.id} loan={l} />)
+        )}
+      </section>
+
+      <Tabs defaultValue="simpanan">
+        <TabsList>
+          <TabsTrigger value="simpanan">Simpanan</TabsTrigger>
+          <TabsTrigger value="deposit">Deposit tahunan</TabsTrigger>
+          <TabsTrigger value="mutasi">Mutasi pinjaman</TabsTrigger>
+        </TabsList>
+        <TabsContent value="simpanan" className="space-y-4 pt-4">
+          <YearPicker years={years} value={year} onChange={setYear} />
+          <div className="overflow-x-auto rounded-xl border bg-card">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                <tr><th className="px-4 py-2 font-medium">Bulan</th><th className="px-3 py-2 font-medium">Tgl bayar</th><th className="px-3 py-2 text-right font-medium">Wajib</th><th className="px-3 py-2 text-right font-medium">Tabungan</th><th className="px-3 py-2 text-right font-medium">Deposit</th><th className="px-3 py-2 font-medium">Metode</th></tr>
+              </thead>
+              <tbody>
+                {MONTHS.map((m, i) => {
+                  const r = rows.find((x) => x.month === i + 1);
+                  return (
+                    <tr key={m} className="border-t">
+                      <td className="px-4 py-2">{m}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{r ? tanggal(r.paid_date) : "—"}</td>
+                      <td className="px-3 py-2 text-right">{r ? rupiah(Number(r.wajib)) : "—"}</td>
+                      <td className="px-3 py-2 text-right">{r ? rupiah(Number(r.tabungan)) : "—"}</td>
+                      <td className="px-3 py-2 text-right">{r ? rupiah(Number(r.deposit)) : "—"}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{r?.method ?? "—"}</td>
+                    </tr>
+                  );
+                })}
+                <tr className="border-t bg-muted/40 font-medium">
+                  <td className="px-4 py-2" colSpan={2}>Total {year}</td>
+                  <td className="px-3 py-2 text-right">{rupiah(rows.reduce((s, r) => s + Number(r.wajib), 0))}</td>
+                  <td className="px-3 py-2 text-right">{rupiah(rows.reduce((s, r) => s + Number(r.tabungan), 0))}</td>
+                  <td className="px-3 py-2 text-right">{rupiah(rows.reduce((s, r) => s + Number(r.deposit), 0))}</td>
+                  <td className="px-3 py-2 text-right">{rupiah(rows.reduce((s, r) => s + savingTotal(r), 0))}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+        <TabsContent value="deposit" className="pt-4">
+          <SimpleTable head={["Tahun", "Tanggal", "Jumlah", "Status", "Pembayaran"]}
+            rows={deposits.map((d) => [String(d.year), tanggal(d.paid_date), rupiah(Number(d.amount)), d.status ?? "—", d.method ?? "—"])} />
+        </TabsContent>
+        <TabsContent value="mutasi" className="pt-4">
+          <SimpleTable head={["Tanggal", "Jumlah", "Bunga", "Denda", "Keterangan"]}
+            rows={history.map((h) => [tanggal(h.date), rupiah(Number(h.amount)), rupiah(Number(h.bunga)), rupiah(Number(h.denda)), h.note ?? "—"])} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+export function SimpleTable({ head, rows }: { head: string[]; rows: (string | React.ReactNode)[][] }) {
+  if (rows.length === 0) return <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada data.</p>;
+  return (
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/50 text-left text-xs text-muted-foreground"><tr>{head.map((h, i) => <th key={i} className="px-4 py-2 font-medium">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-t">{r.map((c, j) => <td key={j} className="px-4 py-2">{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
