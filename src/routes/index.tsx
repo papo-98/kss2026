@@ -40,7 +40,7 @@ function LoginPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
     setBusy(false);
-    if (error) return toast.error("Username atau kata sandi salah.");
+    if (error) { toast.error("Username atau kata sandi salah."); return; }
     navigate({ to: "/dashboard", replace: true });
   }
 

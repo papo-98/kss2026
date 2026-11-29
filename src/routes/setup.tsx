@@ -32,10 +32,10 @@ function SetupPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return toast.error("Kata sandi minimal 8 karakter.");
+    if (password.length < 8) { toast.error("Kata sandi minimal 8 karakter."); return; }
     setBusy(true);
     const r = await setup({ data: { email, password } });
-    if (!r.ok) { setBusy(false); return toast.error(r.error); }
+    if (!r.ok) { setBusy(false); toast.error(r.error); return; }
     await supabase.auth.signInWithPassword({ email, password });
     navigate({ to: "/dashboard", replace: true });
   }

@@ -14,7 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedKasRouteImport } from './routes/_authenticated/kas'
-import { Route as AuthenticatedAnggotaRouteImport } from './routes/_authenticated/anggota.'
+import { Route as AuthenticatedAnggotaIdRouteImport } from './routes/_authenticated/anggota.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,9 +40,9 @@ const AuthenticatedKasRoute = AuthenticatedKasRouteImport.update({
   path: '/kas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAnggotaRoute = AuthenticatedAnggotaRouteImport.update({
-  id: '/anggota/',
-  path: '/anggota/',
+const AuthenticatedAnggotaIdRoute = AuthenticatedAnggotaIdRouteImport.update({
+  id: '/anggota/$id',
+  path: '/anggota/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
@@ -51,14 +51,14 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kas': typeof AuthenticatedKasRoute
-  '/anggota/': typeof AuthenticatedAnggotaRoute
+  '/anggota/$id': typeof AuthenticatedAnggotaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/setup': typeof SetupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kas': typeof AuthenticatedKasRoute
-  '/anggota': typeof AuthenticatedAnggotaRoute
+  '/anggota/$id': typeof AuthenticatedAnggotaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,13 +67,13 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/kas': typeof AuthenticatedKasRoute
-  '/_authenticated/anggota/': typeof AuthenticatedAnggotaRoute
+  '/_authenticated/anggota/$id': typeof AuthenticatedAnggotaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/setup' | '/dashboard' | '/kas' | '/anggota/'
+  fullPaths: '/' | '/setup' | '/dashboard' | '/kas' | '/anggota/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/setup' | '/dashboard' | '/kas' | '/anggota'
+  to: '/' | '/setup' | '/dashboard' | '/kas' | '/anggota/$id'
   id:
     | '__root__'
     | '/'
@@ -81,7 +81,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_authenticated/dashboard'
     | '/_authenticated/kas'
-    | '/_authenticated/anggota/'
+    | '/_authenticated/anggota/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -127,11 +127,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/anggota/': {
-      id: '/_authenticated/anggota/'
-      path: '/anggota'
-      fullPath: '/anggota/'
-      preLoaderRoute: typeof AuthenticatedAnggotaRouteImport
+    '/_authenticated/anggota/$id': {
+      id: '/_authenticated/anggota/$id'
+      path: '/anggota/$id'
+      fullPath: '/anggota/$id'
+      preLoaderRoute: typeof AuthenticatedAnggotaIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -140,13 +140,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedKasRoute: typeof AuthenticatedKasRoute
-  AuthenticatedAnggotaRoute: typeof AuthenticatedAnggotaRoute
+  AuthenticatedAnggotaIdRoute: typeof AuthenticatedAnggotaIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedKasRoute: AuthenticatedKasRoute,
-  AuthenticatedAnggotaRoute: AuthenticatedAnggotaRoute,
+  AuthenticatedAnggotaIdRoute: AuthenticatedAnggotaIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

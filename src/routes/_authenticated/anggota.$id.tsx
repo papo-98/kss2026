@@ -19,7 +19,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/_authenticated/anggota/")({
+export const Route = createFileRoute("/_authenticated/anggota/$id")({
   head: () => ({
     meta: [
       { title: "Rincian anggota — Koperasi KSS" },
