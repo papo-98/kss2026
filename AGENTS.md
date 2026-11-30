@@ -29,4 +29,5 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Derive member balance in `memberTotals` and use that result in member and admin detail views so edits to savings and loan payments cannot leave divergent balances.
+- Read cooperative balance through the authenticated aggregate-only `cooperative_balance` RPC, never by widening member detail RLS, so all members see the same total without seeing other members' records.
+- Keep the balance query under the koperasi cache key so existing edit invalidations refresh the aggregate; calculate net funds with `cooperativeAvailableBalance` in the dashboard.

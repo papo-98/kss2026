@@ -64,9 +64,11 @@ export function memberTotals(memberId: string, data: KopData) {
     loans,
     activeLoans: loans.filter((l) => l.active),
     remaining,
-    saldoTersisa: simpanan + annualDeposit - remaining,
   };
 }
+
+/** Saldo seluruh koperasi, bukan saldo rekening seorang anggota. */
+export const cooperativeAvailableBalance = (totalFunds: number, outstandingLoans: number) => totalFunds - outstandingLoans;
 
 export type KasRow = {
   month: number;

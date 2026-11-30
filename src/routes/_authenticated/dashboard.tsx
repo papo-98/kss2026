@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { kopQuery, roleQuery, saveRow } from "@/lib/data";
+import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
 import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
 import { MemberView } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
@@ -20,7 +20,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     ],
   }),
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(roleQuery), context.queryClient.ensureQueryData(kopQuery)]);
+    const [role, data] = await Promise.all([context.queryClient.ensureQueryData(roleQuery), context.queryClient.ensureQueryData(kopQuery)]);
+    if (role.isAdmin || data.members.some((m) => m.user_id === role.userId)) {
+      await context.queryClient.ensureQueryData(cooperativeBalanceQuery);
+    }
   },
   component: Dashboard,
 });
@@ -31,9 +34,20 @@ function Dashboard() {
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return <MemberView member={me} data={data} />;
+    return <div className="space-y-8"><AvailableBalance /><MemberView member={me} data={data} /></div>;
   }
-  return <AdminOverview />;
+  return <div className="space-y-8"><AvailableBalance /><AdminOverview /></div>;
+}
+
+function AvailableBalance() {
+  const { data: balance } = useSuspenseQuery(cooperativeBalanceQuery);
+  return (
+    <section className="border-b pb-6" aria-label="Saldo tersedia koperasi">
+      <h2 className="text-sm text-muted-foreground">Saldo tersedia koperasi</h2>
+      <p className="mt-2 font-display text-4xl text-primary">{rupiah(balance)}</p>
+      <p className="mt-2 text-sm text-muted-foreground">Seluruh simpanan dan deposit anggota − seluruh sisa pokok pinjaman aktif</p>
+    </section>
+  );
 }
 
 function AdminOverview() {

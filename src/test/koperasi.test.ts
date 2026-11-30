@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeKas, memberTotals, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { computeKas, cooperativeAvailableBalance, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -16,30 +16,18 @@ describe("pinjaman", () => {
   });
 });
 
-describe("sisa saldo anggota", () => {
-  const data: KopData = {
-    members: [],
-    savings: [{ id: "s", member_id: "M1", year: 2026, month: 1, paid_date: null, wajib: 500000, tabungan: 1000000, deposit: 100000, method: null, note: null }],
-    deposits: [{ id: "d", member_id: "M1", year: 2026, paid_date: null, amount: 200000, status: null, method: null }],
-    loans: [loan],
-    payments: [pay(500000, 15000, "2026-08-06")],
-    history: [],
-  };
-
-  it("mengurangi simpanan dan deposit tahunan dengan sisa pokok pinjaman aktif, bukan bunga", () => {
-    expect(memberTotals("M1", data).saldoTersisa).toBe(800000);
+describe("saldo tersedia koperasi", () => {
+  it("seluruh dana anggota dikurangi seluruh sisa pinjaman aktif", () => {
+    expect(cooperativeAvailableBalance(1800000 + 2200000, 1000000 + 500000)).toBe(2500000);
   });
-  it("bertambah setelah pembayaran pokok dan tidak memotong pinjaman lunas", () => {
-    expect(memberTotals("M1", { ...data, payments: [pay(1500000, 15000, "2026-08-06")] }).saldoTersisa).toBe(1800000);
+  it("bertambah ketika pokok pinjaman dibayar", () => {
+    expect(cooperativeAvailableBalance(4000000, 1500000 - 250000)).toBe(2750000);
   });
-  it("menggabungkan seluruh pinjaman aktif", () => {
-    expect(memberTotals("M1", { ...data, loans: [...data.loans, { ...loan, id: "L2", amount: 300000 }] }).saldoTersisa).toBe(500000);
+  it("tidak memotong pinjaman yang sudah lunas", () => {
+    expect(cooperativeAvailableBalance(4000000, summarizeLoan(loan, [pay(1500000, 15000, "2026-08-06")]).remaining)).toBe(4000000);
   });
-  it("menampilkan saldo negatif jika sisa pinjaman melebihi simpanan", () => {
-    expect(memberTotals("M1", { ...data, savings: [], deposits: [] }).saldoTersisa).toBe(-1000000);
-  });
-  it("tidak memasukkan simpanan atau pinjaman anggota lain", () => {
-    expect(memberTotals("M2", data).saldoTersisa).toBe(0);
+  it("tidak menyembunyikan saldo negatif", () => {
+    expect(cooperativeAvailableBalance(500000, 1500000)).toBe(-1000000);
   });
 });
 

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import type { KopData } from "./koperasi";
+import { cooperativeAvailableBalance, type KopData } from "./koperasi";
 
 export type TableName = keyof Database["public"]["Tables"];
 
@@ -24,6 +24,18 @@ export const kopQuery = queryOptions({
       all<KopData["history"][number]>("loan_history", "date"),
     ]);
     return { members, savings, deposits, loans, payments, history };
+  },
+});
+
+export const cooperativeBalanceQuery = queryOptions({
+  queryKey: ["koperasi", "saldo-tersedia"],
+  refetchInterval: 30000,
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("cooperative_balance");
+    if (error) throw error;
+    const summary = data?.[0];
+    if (!summary) throw new Error("Saldo tersedia gagal dimuat");
+    return cooperativeAvailableBalance(Number(summary.total_funds), Number(summary.outstanding_loans));
   },
 });
 

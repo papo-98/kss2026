@@ -283,6 +283,13 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
+      cooperative_balance: {
+        Args: never
+        Returns: {
+          outstanding_loans: number
+          total_funds: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
