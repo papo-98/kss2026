@@ -119,8 +119,9 @@ function MemberAdmin() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat tone="primary" label="Total simpanan" value={rupiah(t.simpanan)} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat tone="primary" label="Sisa saldo" value={rupiah(t.saldoTersisa)} hint="Simpanan + deposit tahunan − sisa pokok pinjaman aktif" />
+        <Stat label="Total simpanan" value={rupiah(t.simpanan)} />
         <Stat label="Wajib" value={rupiah(t.wajib)} hint={`Tabungan ${rupiah(t.tabungan)}`} />
         <Stat label="Deposit tahunan" value={rupiah(t.annualDeposit)} />
         <Stat label="Sisa pinjaman" value={rupiah(t.remaining)} hint={`${t.activeLoans.length} aktif`} />

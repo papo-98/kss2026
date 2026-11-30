@@ -35,8 +35,9 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
         <p className="text-sm text-muted-foreground">Anggota #{String(member.code).padStart(2, "0")}</p>
         <h1 className="text-4xl">{member.name}</h1>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat tone="primary" label="Total simpanan" value={rupiah(t.simpanan)} hint="Wajib + tabungan + deposit" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat tone="primary" label="Sisa saldo" value={rupiah(t.saldoTersisa)} hint="Simpanan + deposit tahunan − sisa pokok pinjaman aktif" />
+        <Stat label="Total simpanan" value={rupiah(t.simpanan)} hint="Wajib + tabungan + deposit" />
         <Stat label="Simpanan wajib" value={rupiah(t.wajib)} />
         <Stat label="Deposit tahunan" value={rupiah(t.annualDeposit)} />
         <Stat label="Sisa pinjaman aktif" value={rupiah(t.remaining)} hint={`${t.activeLoans.length} pinjaman aktif`} />

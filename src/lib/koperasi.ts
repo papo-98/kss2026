@@ -52,15 +52,19 @@ export const savingTotal = (s: Saving) => Number(s.wajib) + Number(s.tabungan) +
 export function memberTotals(memberId: string, data: KopData) {
   const sv = data.savings.filter((s) => s.member_id === memberId);
   const loans = data.loans.filter((l) => l.member_id === memberId).map((l) => summarizeLoan(l, data.payments));
+  const simpanan = sv.reduce((s, x) => s + savingTotal(x), 0);
+  const annualDeposit = data.deposits.filter((d) => d.member_id === memberId).reduce((s, d) => s + Number(d.amount), 0);
+  const remaining = loans.reduce((s, l) => s + l.remaining, 0);
   return {
     wajib: sv.reduce((s, x) => s + Number(x.wajib), 0),
     tabungan: sv.reduce((s, x) => s + Number(x.tabungan), 0),
     deposit: sv.reduce((s, x) => s + Number(x.deposit), 0),
-    simpanan: sv.reduce((s, x) => s + savingTotal(x), 0),
-    annualDeposit: data.deposits.filter((d) => d.member_id === memberId).reduce((s, d) => s + Number(d.amount), 0),
+    simpanan,
+    annualDeposit,
     loans,
     activeLoans: loans.filter((l) => l.active),
-    remaining: loans.reduce((s, l) => s + l.remaining, 0),
+    remaining,
+    saldoTersisa: simpanan + annualDeposit - remaining,
   };
 }
 

@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Derive member balance in `memberTotals` and use that result in member and admin detail views so edits to savings and loan payments cannot leave divergent balances.
