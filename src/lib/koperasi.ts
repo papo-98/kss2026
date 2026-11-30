@@ -107,3 +107,7 @@ export function computeKas(data: KopData, year: number) {
 }
 
 export const usernameToEmail = (u: string) => (u.includes("@") ? u.trim().toLowerCase() : `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@kss.local`);
+
+/** Member passwords may be short (min 4); the sign-in service needs 6+, so a fixed prefix is added on both save and sign-in. */
+export const MIN_MEMBER_PASSWORD = 4;
+export const memberAuthPassword = (pw: string) => `kss#${pw}`;

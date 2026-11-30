@@ -107,11 +107,11 @@ function MemberAdmin() {
           <RecordDialog title="Ubah anggota" fields={[{ name: "code", label: "Nomor anggota", type: "number", required: true }, { name: "name", label: "Nama", required: true }]}
             initial={member} onSubmit={save("members", {}, member.id)} trigger={<Button variant="outline" size="sm"><Pencil className="size-4" /> Ubah</Button>} />
           <RecordDialog title="Akun login anggota"
-            fields={[{ name: "username", label: "Username", required: true }, { name: "password", label: "Kata sandi baru (min. 6)", type: "password", required: true }]}
-            initial={{ username: member.username ?? member.name.toLowerCase() }}
+            fields={[{ name: "username", label: "Username", required: true }, { name: "password", label: "Kata sandi baru (min. 4)", type: "password", required: true }]}
+            initial={{ username: member.username ?? member.name.toLowerCase().replace(/[^a-z0-9._-]/g, "") }}
             onSubmit={async (v) => {
               const r = await setLogin({ data: { memberId: member.id, username: String(v["username"]), password: String(v["password"]) } });
-              if (!r.ok) { toast.error(r.error); throw new Error(r.error); }
+              if (!r.ok) throw new Error(r.error);
               await refresh();
             }}
             trigger={<Button variant="outline" size="sm"><KeyRound className="size-4" /> Atur login</Button>} />

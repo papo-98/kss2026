@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { usernameToEmail } from "@/lib/koperasi";
+import { usernameToEmail, memberAuthPassword } from "@/lib/koperasi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +38,9 @@ function LoginPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
+    const email = usernameToEmail(username);
+    let { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error && !username.includes("@")) ({ error } = await supabase.auth.signInWithPassword({ email, password: memberAuthPassword(password) }));
     setBusy(false);
     if (error) { toast.error("Username atau kata sandi salah."); return; }
     navigate({ to: "/dashboard", replace: true });

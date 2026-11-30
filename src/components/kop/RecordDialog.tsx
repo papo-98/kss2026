@@ -42,8 +42,9 @@ export function RecordDialog({
       await onSubmit(out);
       toast.success("Tersimpan");
       setOpen(false);
-    } catch {
-      toast.error("Gagal menyimpan. Periksa isian.");
+    } catch (err) {
+      const m = typeof err === "object" && err && "message" in err ? String((err as { message: unknown }).message) : "";
+      toast.error(m ? `Gagal menyimpan: ${m}` : "Gagal menyimpan.");
     } finally {
       setBusy(false);
     }
