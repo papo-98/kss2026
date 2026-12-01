@@ -3,6 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
 import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
+import { LoanCard } from "@/components/kop/LoanCard";
 import { MemberView } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
 import { RecordDialog } from "@/components/kop/RecordDialog";
@@ -40,12 +41,19 @@ function Dashboard() {
 }
 
 function AvailableBalance() {
-  const { data: balance } = useSuspenseQuery(cooperativeBalanceQuery);
+  const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
   return (
-    <section className="border-b pb-6" aria-label="Saldo tersedia koperasi">
-      <h2 className="text-sm text-muted-foreground">Saldo tersedia koperasi</h2>
-      <p className="mt-2 font-display text-4xl text-primary">{rupiah(balance)}</p>
-      <p className="mt-2 text-sm text-muted-foreground">Seluruh simpanan dan deposit anggota − seluruh sisa pokok pinjaman aktif</p>
+    <section className="grid gap-6 border-b pb-6 sm:grid-cols-[minmax(0,1fr)_auto]" aria-label="Saldo tersedia koperasi">
+      <div className="min-w-0">
+        <h2 className="text-sm text-muted-foreground">Saldo tersedia koperasi</h2>
+        <p className="mt-2 font-display text-4xl text-primary">{rupiah(b.available)}</p>
+        <p className="mt-2 text-sm text-muted-foreground">Total simpanan {rupiah(b.totalFunds)} − pinjaman beredar {rupiah(b.outstanding)}</p>
+      </div>
+      <div className="min-w-0 sm:text-right">
+        <h2 className="text-sm text-muted-foreground">Pendapatan bunga per anggota</h2>
+        <p className="mt-2 font-display text-3xl">{rupiah(b.interestShare)}</p>
+        <p className="mt-2 text-sm text-muted-foreground">Total bunga {rupiah(b.totalInterest)} dibagi rata ke {b.memberCount} anggota</p>
+      </div>
     </section>
   );
 }
@@ -55,8 +63,10 @@ function AdminOverview() {
   const { data } = useSuspenseQuery(kopQuery);
   const year = new Date().getFullYear();
   const kas = computeKas(data, year);
-  const rows = data.members.map((m) => ({ m, t: memberTotals(m.id, data) }));
-  const totalSimpanan = rows.reduce((s, r) => s + r.t.simpanan + r.t.annualDeposit, 0);
+  const allRows = data.members.map((m) => ({ m, t: memberTotals(m.id, data) }));
+  const rows = allRows.filter((r) => !r.m.is_dummy);
+  const dummyRows = allRows.filter((r) => r.m.is_dummy);
+  const totalSimpanan = allRows.reduce((s, r) => s + r.t.simpanan + r.t.annualDeposit, 0);
   const outstanding = rows.reduce((s, r) => s + r.t.remaining, 0);
   const activeCount = rows.reduce((s, r) => s + r.t.activeLoans.length, 0);
   const nextCode = Math.max(0, ...data.members.map((m) => m.code)) + 1;
@@ -80,7 +90,7 @@ function AdminOverview() {
         <Stat tone="primary" label="Saldo kas" value={rupiah(kas.closing)} hint={`Per akhir ${year}`} />
         <Stat label="Total simpanan" value={rupiah(totalSimpanan)} hint="Termasuk deposit tahunan" />
         <Stat label="Pinjaman beredar" value={rupiah(outstanding)} hint={`${activeCount} pinjaman aktif`} />
-        <Stat label="Anggota" value={String(data.members.length)} />
+        <Stat label="Anggota" value={String(rows.length)} />
       </div>
       <section className="space-y-3">
         <h2 className="text-2xl">Anggota</h2>
@@ -104,6 +114,18 @@ function AdminOverview() {
           </table>
         </div>
       </section>
+      {dummyRows.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-2xl">Koreksi / Pembagian Profit (Bukan Pinjaman Asli)</h2>
+          <p className="text-sm text-muted-foreground">Tetap mengurangi saldo kas, tetapi tidak dihitung sebagai pinjaman beredar dan tidak dikenai bunga (0%).</p>
+          {dummyRows.flatMap(({ m, t }) => t.loans.map((l) => (
+            <div key={l.id} className="space-y-1">
+              <Link to="/anggota/$id" params={{ id: m.id }} className="text-sm font-medium hover:text-primary hover:underline">{m.name} #{m.code}</Link>
+              <LoanCard loan={{ ...l, installment: 0 }} />
+            </div>
+          )))}
+        </section>
+      )}
     </div>
   );
 }

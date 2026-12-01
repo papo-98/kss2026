@@ -190,6 +190,7 @@ export type Database = {
           code: number
           created_at: string
           id: string
+          is_dummy: boolean
           name: string
           user_id: string | null
           username: string | null
@@ -198,6 +199,7 @@ export type Database = {
           code: number
           created_at?: string
           id?: string
+          is_dummy?: boolean
           name: string
           user_id?: string | null
           username?: string | null
@@ -206,6 +208,7 @@ export type Database = {
           code?: number
           created_at?: string
           id?: string
+          is_dummy?: boolean
           name?: string
           user_id?: string | null
           username?: string | null
@@ -286,8 +289,10 @@ export type Database = {
       cooperative_balance: {
         Args: never
         Returns: {
+          member_count: number
           outstanding_loans: number
           total_funds: number
+          total_interest: number
         }[]
       }
       has_role: {

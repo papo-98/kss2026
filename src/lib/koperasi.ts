@@ -1,4 +1,4 @@
-export type Member = { id: string; code: number; name: string; username: string | null; user_id: string | null };
+export type Member = { id: string; code: number; name: string; username: string | null; user_id: string | null; is_dummy?: boolean };
 export type Saving = { id: string; member_id: string; year: number; month: number; paid_date: string | null; wajib: number; tabungan: number; deposit: number; method: string | null; note: string | null };
 export type AnnualDeposit = { id: string; member_id: string; year: number; paid_date: string | null; amount: number; status: string | null; method: string | null };
 export type Loan = { id: string; member_id: string; amount: number; tenor_months: number; loan_date: string | null; start_date: string | null; end_date: string | null; note: string | null };
@@ -69,6 +69,16 @@ export function memberTotals(memberId: string, data: KopData) {
 
 /** Saldo seluruh koperasi, bukan saldo rekening seorang anggota. */
 export const cooperativeAvailableBalance = (totalFunds: number, outstandingLoans: number) => totalFunds - outstandingLoans;
+
+/** Bunga tetap 1% per bulan dari nominal pinjaman (tidak berjalan/menurun); pinjaman koreksi dummy 0%. */
+export const LOAN_INTEREST_RATE = 0.01;
+export const monthlyInterest = (amount: number, isDummy = false) => (isDummy ? 0 : Math.round(Number(amount) * LOAN_INTEREST_RATE));
+
+/** Pendapatan bunga dibagi rata ke setiap anggota asli. */
+export const interestSharePerMember = (totalInterest: number, memberCount: number) => (memberCount > 0 ? totalInterest / memberCount : 0);
+
+/** Pinjaman beredar = sisa pinjaman aktif anggota asli; anggota koreksi (dummy) tidak dihitung. */
+export const realMembers = (members: Member[]) => members.filter((m) => !m.is_dummy);
 
 export type KasRow = {
   month: number;

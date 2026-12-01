@@ -31,3 +31,4 @@ use the editor.
 
 - Read cooperative balance through the authenticated aggregate-only `cooperative_balance` RPC, never by widening member detail RLS, so all members see the same total without seeing other members' records.
 - Keep the balance query under the koperasi cache key so existing edit invalidations refresh the aggregate; calculate net funds with `cooperativeAvailableBalance` in the dashboard.
+- Mark correction/dummy members with members.is_dummy; exclude them from outstanding loans and interest in both cooperative_balance and the dashboard, but keep them in computeKas so cash balance matches the bank.

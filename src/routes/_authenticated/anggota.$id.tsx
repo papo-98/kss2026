@@ -6,7 +6,7 @@ import { ArrowLeft, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteRow, kopQuery, roleQuery, saveRow, upsertSaving, type TableName } from "@/lib/data";
 import { setMemberLogin } from "@/lib/accounts.functions";
-import { MONTHS, memberTotals, rupiah, tanggal, type Saving } from "@/lib/koperasi";
+import { MONTHS, memberTotals, monthlyInterest, rupiah, tanggal, type Saving } from "@/lib/koperasi";
 import { RecordDialog, type Field } from "@/components/kop/RecordDialog";
 import { LoanCard } from "@/components/kop/LoanCard";
 import { SimpleTable, YearPicker } from "@/components/kop/MemberView";
@@ -146,7 +146,7 @@ function MemberAdmin() {
             <LoanCard key={l.id} loan={l}
               actions={<>
                 <RecordDialog title="Catat angsuran" fields={paymentFields}
-                  initial={{ pay_date: new Date().toISOString().slice(0, 10), pokok: Math.min(Math.round(l.installment), l.remaining), method: "Transfer" }}
+                  initial={{ pay_date: new Date().toISOString().slice(0, 10), pokok: Math.min(Math.round(l.installment), l.remaining), bunga: monthlyInterest(l.amount, member.is_dummy), method: "Transfer" }}
                   onSubmit={save("loan_payments", { loan_id: l.id, member_id: id })}
                   trigger={<Button size="sm" variant="secondary"><Plus className="size-3.5" /> Angsuran</Button>} />
                 <RecordDialog title="Ubah pinjaman" fields={loanFields} initial={l} onSubmit={save("loans", {}, l.id)}

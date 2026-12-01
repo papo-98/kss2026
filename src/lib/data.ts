@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { cooperativeAvailableBalance, type KopData } from "./koperasi";
+import { cooperativeAvailableBalance, interestSharePerMember, type KopData } from "./koperasi";
 
 export type TableName = keyof Database["public"]["Tables"];
 
@@ -35,7 +35,17 @@ export const cooperativeBalanceQuery = queryOptions({
     if (error) throw error;
     const summary = data?.[0];
     if (!summary) throw new Error("Saldo tersedia gagal dimuat");
-    return cooperativeAvailableBalance(Number(summary.total_funds), Number(summary.outstanding_loans));
+    const totalFunds = Number(summary.total_funds);
+    const outstanding = Number(summary.outstanding_loans);
+    const totalInterest = Number(summary.total_interest);
+    return {
+      totalFunds,
+      outstanding,
+      available: cooperativeAvailableBalance(totalFunds, outstanding),
+      totalInterest,
+      memberCount: summary.member_count,
+      interestShare: interestSharePerMember(totalInterest, summary.member_count),
+    };
   },
 });
 

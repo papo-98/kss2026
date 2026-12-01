@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeKas, cooperativeAvailableBalance, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { computeKas, cooperativeAvailableBalance, interestSharePerMember, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -45,5 +45,17 @@ describe("kas", () => {
     expect(k.opening).toBe(25000);
     expect(k.rows[6]?.saldo).toBe(25000 - 1500000);
     expect(k.closing).toBe(25000 - 1500000 + 265000);
+  });
+});
+
+describe("bunga", () => {
+  it("1% per bulan dari nominal, tetap (tidak berjalan)", () => {
+    expect(monthlyInterest(1500000)).toBe(15000);
+  });
+  it("pinjaman koreksi dummy 0%", () => {
+    expect(monthlyInterest(780000, true)).toBe(0);
+  });
+  it("pendapatan bunga dibagi rata ke setiap anggota", () => {
+    expect(interestSharePerMember(90000, 9)).toBe(10000);
   });
 });
