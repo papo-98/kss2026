@@ -295,6 +295,13 @@ export type Database = {
           total_interest: number
         }[]
       }
+      cooperative_interest_by_year: {
+        Args: never
+        Returns: {
+          total_interest: number
+          year: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -22,6 +22,13 @@
       "when": 1796091369407,
       "tag": "0002_dummy_members_and_interest",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796091916076,
+      "tag": "0003_interest_by_year",
+      "breakpoints": true
     }
   ]
 }

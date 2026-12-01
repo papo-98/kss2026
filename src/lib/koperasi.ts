@@ -75,6 +75,10 @@ export const LOAN_INTEREST_RATE = 0.01;
 export const monthlyInterest = (amount: number, isDummy = false) => (isDummy ? 0 : Math.round(Number(amount) * LOAN_INTEREST_RATE));
 
 /** Pendapatan bunga dibagi rata ke setiap anggota asli. */
+/** Bunga dibagikan per tahun; tahun sampai dengan ini sudah dibagikan ke anggota. */
+export const LAST_DISTRIBUTED_INTEREST_YEAR = 2025;
+export const isInterestDistributed = (year: number) => year <= LAST_DISTRIBUTED_INTEREST_YEAR;
+
 export const interestSharePerMember = (totalInterest: number, memberCount: number) => (memberCount > 0 ? totalInterest / memberCount : 0);
 
 /** Pinjaman beredar = sisa pinjaman aktif anggota asli; anggota koreksi (dummy) tidak dihitung. */

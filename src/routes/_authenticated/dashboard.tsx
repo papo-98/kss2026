@@ -49,12 +49,26 @@ function AvailableBalance() {
         <p className="mt-2 font-display text-4xl text-primary">{rupiah(b.available)}</p>
         <p className="mt-2 text-sm text-muted-foreground">Total simpanan {rupiah(b.totalFunds)} − pinjaman beredar {rupiah(b.outstanding)}</p>
       </div>
-      <div className="min-w-0 sm:text-right">
-        <h2 className="text-sm text-muted-foreground">Pendapatan bunga per anggota</h2>
-        <p className="mt-2 font-display text-3xl">{rupiah(b.interestShare)}</p>
-        <p className="mt-2 text-sm text-muted-foreground">Total bunga {rupiah(b.totalInterest)} dibagi rata ke {b.memberCount} anggota</p>
-      </div>
+      <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} />
     </section>
+  );
+}
+
+function InterestByYear({ rows, memberCount }: { rows: { year: number; total: number; share: number; distributed: boolean }[]; memberCount: number }) {
+  const year = new Date().getFullYear();
+  const cur = rows.find((r) => r.year === year) ?? { year, total: 0, share: 0, distributed: false };
+  const past = rows.filter((r) => r.year !== year).sort((a, b) => b.year - a.year);
+  return (
+    <div className="min-w-0 sm:text-right">
+      <h2 className="text-sm text-muted-foreground">Pendapatan bunga {cur.year} per anggota</h2>
+      <p className="mt-2 font-display text-3xl">{rupiah(cur.share)}</p>
+      <p className="mt-2 text-sm text-muted-foreground">Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota · {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
+      {past.length > 0 && (
+        <ul className="mt-3 space-y-0.5 text-xs text-muted-foreground">
+          {past.map((r) => <li key={r.year}>{r.year}: {rupiah(r.share)}/anggota · {r.distributed ? "sudah dibagikan" : "belum dibagikan"}</li>)}
+        </ul>
+      )}
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeKas, cooperativeAvailableBalance, interestSharePerMember, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -57,5 +57,12 @@ describe("bunga", () => {
   });
   it("pendapatan bunga dibagi rata ke setiap anggota", () => {
     expect(interestSharePerMember(90000, 9)).toBe(10000);
+  });
+});
+
+describe("pembagian bunga per tahun", () => {
+  it("tahun sampai 2025 sudah dibagikan, 2026 belum", () => {
+    expect(isInterestDistributed(2025)).toBe(true);
+    expect(isInterestDistributed(2026)).toBe(false);
   });
 });

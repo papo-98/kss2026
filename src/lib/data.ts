@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { cooperativeAvailableBalance, interestSharePerMember, type KopData } from "./koperasi";
+import { cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, type KopData } from "./koperasi";
 
 export type TableName = keyof Database["public"]["Tables"];
 
@@ -31,20 +31,24 @@ export const cooperativeBalanceQuery = queryOptions({
   queryKey: ["koperasi", "saldo-tersedia"],
   refetchInterval: 30000,
   queryFn: async () => {
-    const { data, error } = await supabase.rpc("cooperative_balance");
+    const [{ data, error }, byYear] = await Promise.all([supabase.rpc("cooperative_balance"), supabase.rpc("cooperative_interest_by_year")]);
     if (error) throw error;
+    if (byYear.error) throw byYear.error;
     const summary = data?.[0];
     if (!summary) throw new Error("Saldo tersedia gagal dimuat");
     const totalFunds = Number(summary.total_funds);
     const outstanding = Number(summary.outstanding_loans);
-    const totalInterest = Number(summary.total_interest);
+    const memberCount = summary.member_count;
+    const interestByYear = (byYear.data ?? []).map((r) => {
+      const total = Number(r.total_interest);
+      return { year: r.year, total, share: interestSharePerMember(total, memberCount), distributed: isInterestDistributed(r.year) };
+    });
     return {
       totalFunds,
       outstanding,
       available: cooperativeAvailableBalance(totalFunds, outstanding),
-      totalInterest,
-      memberCount: summary.member_count,
-      interestShare: interestSharePerMember(totalInterest, summary.member_count),
+      memberCount,
+      interestByYear,
     };
   },
 });
