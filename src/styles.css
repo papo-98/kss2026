@@ -130,3 +130,10 @@
     letter-spacing: -0.01em;
   }
 }
+
+@utility bg-login {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--gold) 22%, transparent) 1px, transparent 0),
+    linear-gradient(160deg, var(--primary) 0%, oklch(0.55 0.08 158) 45%, oklch(0.95 0.03 95) 100%);
+  background-size: 22px 22px, 100% 100%;
+}

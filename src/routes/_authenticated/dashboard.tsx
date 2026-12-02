@@ -45,9 +45,9 @@ function AvailableBalance() {
   return (
     <section className="grid gap-6 border-b pb-6 sm:grid-cols-[minmax(0,1fr)_auto]" aria-label="Saldo tersedia koperasi">
       <div className="min-w-0">
-        <h2 className="text-sm text-muted-foreground">Saldo tersedia koperasi</h2>
+        <h2 className="text-sm text-muted-foreground">Saldo Tersedia (Kas di Rekening)</h2>
         <p className="mt-2 font-display text-4xl text-primary">{rupiah(b.available)}</p>
-        <p className="mt-2 text-sm text-muted-foreground">Total simpanan {rupiah(b.totalFunds)} − pinjaman beredar {rupiah(b.outstanding)}</p>
+        <p className="mt-2 text-sm text-muted-foreground">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan · Total simpanan {rupiah(b.totalFunds)} · Pinjaman beredar {rupiah(b.outstanding)}</p>
       </div>
       <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} />
     </section>

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Clock, Lock, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usernameToEmail, memberAuthPassword } from "@/lib/koperasi";
 import { Button } from "@/components/ui/button";
@@ -47,47 +48,62 @@ function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full border border-gold/60 font-display text-lg text-gold">K</span>
-          <span className="font-display text-xl">Koperasi KSS</span>
+    <main className="bg-login relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10">
+      <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full border border-gold/30" />
+      <div className="pointer-events-none absolute -right-28 -bottom-28 size-96 rounded-full border border-primary-foreground/20" />
+      <div className="relative w-full max-w-sm text-center text-primary-foreground">
+        <p className="font-display text-6xl font-bold tracking-wider">KSS</p>
+        <p className="mt-2 text-base font-medium">Koperasi Keluarga Sehat Sejahtera</p>
+        <p className="mt-1 text-sm italic text-gold">Sehat Keluarganya, Sejahtera Koperasinya</p>
+        <LiveClock />
+      </div>
+      <form onSubmit={submit} className="relative mt-8 w-full max-w-sm space-y-5 rounded-3xl bg-card p-6 text-card-foreground shadow-2xl shadow-primary/30 sm:p-8">
+        <div>
+          <h1 className="text-2xl">Masuk</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Gunakan username dari pengurus koperasi. Admin masuk dengan email.</p>
         </div>
-        <div className="max-w-md">
-          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-gold">Sejak 2023</p>
-          <h1 className="text-5xl leading-tight">Simpan bersama, tumbuh bersama.</h1>
-          <p className="mt-6 text-primary-foreground/70">
-            Lihat simpanan wajib, tabungan, deposit dan pinjaman aktif Anda kapan saja.
+        <div className="space-y-2">
+          <Label htmlFor="username">Username atau email</Label>
+          <div className="relative">
+            <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input id="username" className="h-11 rounded-xl pl-10" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Kata sandi</Label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input id="password" className="h-11 rounded-xl pl-10" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </div>
+        </div>
+        <Button type="submit" className="h-11 w-full rounded-xl font-bold transition-all hover:-translate-y-0.5 hover:shadow-lg" disabled={busy}>
+          {busy ? "Memproses…" : "Masuk"}
+        </Button>
+        {needsSetup && (
+          <p className="rounded-md bg-accent p-3 text-sm text-accent-foreground">
+            Belum ada admin. <Link to="/setup" className="font-medium underline">Buat akun admin pertama</Link>
           </p>
-        </div>
-        <p className="text-xs text-primary-foreground/50">© {new Date().getFullYear()} Koperasi KSS</p>
-        <div className="pointer-events-none absolute -right-32 -bottom-32 size-96 rounded-full border border-gold/20" />
-        <div className="pointer-events-none absolute -right-16 -bottom-16 size-64 rounded-full border border-gold/30" />
-      </section>
-      <section className="flex items-center justify-center p-6">
-        <form onSubmit={submit} className="w-full max-w-sm space-y-6">
-          <div>
-            <h2 className="text-3xl">Masuk</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Gunakan username dari pengurus koperasi. Admin masuk dengan email.</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="username">Username atau email</Label>
-            <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Kata sandi</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-          </div>
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Memproses…" : "Masuk"}
-          </Button>
-          {needsSetup && (
-            <p className="rounded-md bg-accent p-3 text-sm text-accent-foreground">
-              Belum ada admin. <Link to="/setup" className="font-medium underline">Buat akun admin pertama</Link>
-            </p>
-          )}
-        </form>
-      </section>
+        )}
+        <p className="text-center text-xs text-muted-foreground">KSS © 2026 - Keluarga Sehat Sejahtera</p>
+      </form>
     </main>
+  );
+}
+
+function LiveClock() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const tz = "Asia/Makassar";
+  const date = now?.toLocaleDateString("id-ID", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const time = now?.toLocaleTimeString("id-ID", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ":");
+  return (
+    <p className="mx-auto mt-5 inline-flex min-h-8 items-center gap-2 rounded-full border border-gold/40 bg-primary-foreground/10 px-4 py-1.5 text-xs font-medium backdrop-blur-sm tabular-nums sm:text-sm">
+      <Clock className="size-3.5 shrink-0 text-gold" />
+      {now ? `${date} - ${time} WITA` : "\u00a0"}
+    </p>
   );
 }

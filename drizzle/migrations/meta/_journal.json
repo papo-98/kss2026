@@ -29,6 +29,13 @@
       "when": 1796091916076,
       "tag": "0003_interest_by_year",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796170566439,
+      "tag": "0004_cooperative_kas",
+      "breakpoints": true
     }
   ]
 }

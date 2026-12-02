@@ -24,6 +24,7 @@ export type Database = {
           status: string | null
           year: number
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           id?: string
@@ -62,6 +63,7 @@ export type Database = {
           member_id: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           bunga?: number
@@ -102,6 +104,7 @@ export type Database = {
           pay_date: string | null
           pokok: number
         }
+        ComputedFields: never
         Insert: {
           bunga?: number
           denda?: number
@@ -153,6 +156,7 @@ export type Database = {
           start_date: string | null
           tenor_months: number
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -195,6 +199,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           code: number
           created_at?: string
@@ -228,6 +233,7 @@ export type Database = {
           wajib: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           deposit?: number
           id?: string
@@ -268,6 +274,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -285,9 +292,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       cooperative_balance: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           member_count: number
           outstanding_loans: number
@@ -296,12 +303,13 @@ export type Database = {
         }[]
       }
       cooperative_interest_by_year: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           total_interest: number
           year: number
         }[]
       }
+      cooperative_kas: { Args: Record<PropertyKey, never>; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -309,7 +317,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_member_ids: { Args: never; Returns: string[] }
+      my_member_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "user"
