@@ -71,6 +71,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-leaf: var(--leaf);
   --color-success: var(--success);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
@@ -78,13 +80,13 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.008 85);
+  --background: #F7F5EF;
   --foreground: oklch(0.24 0.03 160);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.03 160);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.03 160);
-  --primary: oklch(0.36 0.06 162);
+  --primary: #1A3C34;
   --primary-foreground: oklch(0.98 0.01 85);
   --secondary: oklch(0.95 0.015 85);
   --secondary-foreground: oklch(0.3 0.04 160);
@@ -92,7 +94,9 @@
   --muted-foreground: oklch(0.5 0.02 150);
   --accent: oklch(0.93 0.04 82);
   --accent-foreground: oklch(0.35 0.06 70);
-  --gold: oklch(0.7 0.11 75);
+  --gold: #C9A86A;
+  --gold-soft: oklch(0.95 0.035 85);
+  --leaf: oklch(0.62 0.12 150);
   --destructive: oklch(0.56 0.19 27);
   --destructive-foreground: oklch(0.98 0 0);
   --success: oklch(0.55 0.11 155);
@@ -136,4 +140,15 @@
     radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--gold) 22%, transparent) 1px, transparent 0),
     linear-gradient(160deg, var(--primary) 0%, oklch(0.55 0.08 158) 45%, oklch(0.95 0.03 95) 100%);
   background-size: 22px 22px, 100% 100%;
+}
+
+@utility bg-hero {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, white 14%, transparent) 1px, transparent 0),
+    linear-gradient(135deg, var(--primary) 0%, oklch(0.42 0.07 160) 55%, var(--gold) 130%);
+  background-size: 18px 18px, 100% 100%;
+}
+@utility card-soft {
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--primary) 25%, transparent);
 }

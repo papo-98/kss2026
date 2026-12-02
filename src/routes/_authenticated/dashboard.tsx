@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, TrendingUp, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
 import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
 import { LoanCard } from "@/components/kop/LoanCard";
@@ -43,11 +44,17 @@ function Dashboard() {
 function AvailableBalance() {
   const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
   return (
-    <section className="grid gap-6 border-b pb-6 sm:grid-cols-[minmax(0,1fr)_auto]" aria-label="Saldo tersedia koperasi">
-      <div className="min-w-0">
-        <h2 className="text-sm text-muted-foreground">Saldo Tersedia (Kas di Rekening)</h2>
-        <p className="mt-2 font-display text-4xl text-primary">{rupiah(b.available)}</p>
-        <p className="mt-2 text-sm text-muted-foreground">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan · Total simpanan {rupiah(b.totalFunds)} · Pinjaman beredar {rupiah(b.outstanding)}</p>
+    <section id="beranda" className="grid scroll-mt-24 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Saldo tersedia koperasi">
+      <div className="bg-hero card-soft relative overflow-hidden p-6 text-primary-foreground sm:p-8">
+        <Wallet className="absolute top-6 right-6 size-10 text-gold" aria-hidden />
+        <div className="pointer-events-none absolute -right-16 -bottom-16 size-52 rounded-full border border-gold/30" />
+        <h2 className="pr-14 text-sm font-medium text-primary-foreground/80">Saldo Tersedia (Kas di Rekening)</h2>
+        <p className="mt-3 font-sans text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{rupiah(b.available)}</p>
+        <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75 sm:text-sm">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan • Total simpanan {rupiah(b.totalFunds)} • Pinjaman beredar {rupiah(b.outstanding)}</p>
+        <div className="relative mt-5 flex flex-wrap gap-2">
+          <Link to="/dashboard" hash="simpanan" className="rounded-full bg-primary-foreground px-4 py-2 text-xs font-semibold text-primary transition hover:bg-gold hover:text-primary-foreground">Lihat Rincian</Link>
+          <button type="button" onClick={() => toast("Untuk mengajukan pinjaman, silakan hubungi pengurus koperasi.")} className="rounded-full border border-gold/70 px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-gold/20">Ajukan Pinjaman</button>
+        </div>
       </div>
       <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} />
     </section>
@@ -59,13 +66,20 @@ function InterestByYear({ rows, memberCount }: { rows: { year: number; total: nu
   const cur = rows.find((r) => r.year === year) ?? { year, total: 0, share: 0, distributed: false };
   const past = rows.filter((r) => r.year !== year).sort((a, b) => b.year - a.year);
   return (
-    <div className="min-w-0 sm:text-right">
-      <h2 className="text-sm text-muted-foreground">Pendapatan bunga {cur.year} per anggota</h2>
-      <p className="mt-2 font-display text-3xl">{rupiah(cur.share)}</p>
-      <p className="mt-2 text-sm text-muted-foreground">Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota · {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
+    <div className="card-soft relative min-w-0 border border-gold/30 bg-gold-soft p-6">
+      <span className="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-gold/25 text-primary"><TrendingUp className="size-5" aria-hidden /></span>
+      <h2 className="pr-12 text-sm font-medium text-muted-foreground">Pendapatan bunga {cur.year} per anggota</h2>
+      <p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(cur.share)}</p>
+      <p className="mt-2 text-xs text-muted-foreground sm:text-sm">Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
       {past.length > 0 && (
-        <ul className="mt-3 space-y-0.5 text-xs text-muted-foreground">
-          {past.map((r) => <li key={r.year}>{r.year}: {rupiah(r.share)}/anggota · {r.distributed ? "sudah dibagikan" : "belum dibagikan"}</li>)}
+        <ul className="mt-4 space-y-2 border-t border-gold/30 pt-4">
+          {past.map((r) => (
+            <li key={r.year} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+              <span className="font-semibold">{r.year}</span>
+              <span className="truncate tabular-nums text-muted-foreground">{rupiah(r.share)}/anggota</span>
+              <span className={r.distributed ? "rounded-full bg-leaf/15 px-2 py-0.5 text-[11px] font-medium text-primary" : "rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"}>{r.distributed ? "Sudah Dibagikan" : "Belum Dibagikan"}</span>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -106,7 +120,7 @@ function AdminOverview() {
         <Stat label="Pinjaman beredar" value={rupiah(outstanding)} hint={`${activeCount} pinjaman aktif`} />
         <Stat label="Anggota" value={String(rows.length)} />
       </div>
-      <section className="space-y-3">
+      <section id="anggota" className="scroll-mt-24 space-y-3">
         <h2 className="text-2xl">Anggota</h2>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">

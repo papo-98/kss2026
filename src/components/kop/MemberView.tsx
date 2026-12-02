@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Stat } from "./Stat";
 import { LoanCard } from "./LoanCard";
-import { MONTHS, memberTotals, rupiah, savingTotal, tanggal, type KopData, type Member } from "@/lib/koperasi";
+import { MONTHS, SAVING_TARGET, savingProgress, memberTotals, rupiah, savingTotal, tanggal, type KopData, type Member } from "@/lib/koperasi";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function YearPicker({ years, value, onChange }: { years: number[]; value: number; onChange: (y: number) => void }) {
@@ -31,18 +31,29 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-sm text-muted-foreground">Anggota #{String(member.code).padStart(2, "0")}</p>
-        <h1 className="text-4xl">{member.name}</h1>
+      <div id="anggota" className="card-soft grid scroll-mt-24 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-card p-5">
+        <span className="grid size-14 place-items-center rounded-full bg-primary font-display text-2xl font-bold text-gold">{member.name.charAt(0).toUpperCase()}</span>
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">Anggota #{String(member.code).padStart(2, "0")}</p>
+          <h1 className="truncate text-3xl">{member.name}</h1>
+          <span className="mt-1 inline-block rounded-full bg-leaf/15 px-2.5 py-0.5 text-xs font-medium text-primary">Anggota Aktif</span>
+        </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat tone="primary" label="Total simpanan" value={rupiah(t.simpanan)} hint="Wajib + tabungan + deposit" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&>div]:rounded-[20px]">
+        <div className="card-soft bg-primary p-5 text-primary-foreground">
+          <p className="text-xs uppercase tracking-wider text-gold">Total simpanan</p>
+          <p className="mt-2 text-2xl font-extrabold tabular-nums">{rupiah(t.simpanan)}</p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-foreground/15" role="progressbar" aria-valuenow={Math.round(savingProgress(t.simpanan) * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-gold" style={{ width: `${savingProgress(t.simpanan) * 100}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-primary-foreground/60">Wajib + tabungan + deposit · target {rupiah(SAVING_TARGET)}</p>
+        </div>
         <Stat label="Simpanan wajib" value={rupiah(t.wajib)} />
         <Stat label="Deposit tahunan" value={rupiah(t.annualDeposit)} />
         <Stat label="Sisa pinjaman aktif" value={rupiah(t.remaining)} hint={`${t.activeLoans.length} pinjaman aktif`} />
       </div>
 
-      <section className="space-y-4">
+      <section id="pinjaman" className="scroll-mt-24 space-y-4">
         <h2 className="text-2xl">Pinjaman aktif</h2>
         {t.activeLoans.length === 0 ? (
           <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pinjaman aktif.</p>
@@ -51,7 +62,7 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
         )}
       </section>
 
-      <Tabs defaultValue="simpanan">
+      <Tabs id="simpanan" defaultValue="simpanan" className="scroll-mt-24">
         <TabsList>
           <TabsTrigger value="simpanan">Simpanan</TabsTrigger>
           <TabsTrigger value="deposit">Deposit tahunan</TabsTrigger>

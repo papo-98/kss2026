@@ -131,3 +131,7 @@ export const usernameToEmail = (u: string) => (u.includes("@") ? u.trim().toLowe
 /** Member passwords may be short (min 4); the sign-in service needs 6+, so a fixed prefix is added on both save and sign-in. */
 export const MIN_MEMBER_PASSWORD = 4;
 export const memberAuthPassword = (pw: string) => `kss#${pw}`;
+
+/** Target simpanan per anggota untuk progress bar (nilai sementara, belum dari pengurus). */
+export const SAVING_TARGET = 2_000_000;
+export const savingProgress = (total: number, target = SAVING_TARGET) => (target > 0 ? Math.min(1, Math.max(0, total / target)) : 0);
