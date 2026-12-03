@@ -40,10 +40,11 @@ export const cooperativeBalanceQuery = queryOptions({
     const totalFunds = Number(summary.total_funds);
     const outstanding = Number(summary.outstanding_loans);
     const memberCount = summary.member_count;
-    const interestByYear = (byYear.data ?? []).map((r) => {
+            const interestByYear = (byYear.data ?? []).map((r) => {
       const total = Number(r.total_interest);
       return { year: r.year, total, share: interestSharePerMember(total, memberCount), distributed: isInterestDistributed(r.year) };
     });
+    const totalInterestAllYears = interestByYear.reduce((sum, r) => sum + r.total, 0);
     return {
       totalFunds,
       outstanding,
@@ -51,6 +52,7 @@ export const cooperativeBalanceQuery = queryOptions({
       available: Number(kas.data ?? 0),
       memberCount,
       interestByYear,
+      totalInterestAllYears,
     };
   },
 });
