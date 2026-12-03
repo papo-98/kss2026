@@ -2,26 +2,24 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { HandCoins, Home, PiggyBank, Users } from "lucide-react";
 
 const items = [
-  { label: "Beranda", hash: "beranda", icon: Home },
-  { label: "Simpanan", hash: "simpanan", icon: PiggyBank },
-  { label: "Pinjaman", hash: "pinjaman", icon: HandCoins },
-  { label: "Anggota", hash: "anggota", icon: Users },
+  { label: "Beranda", to: "/dashboard", icon: Home },
+  { label: "Simpanan", to: "/simpanan", icon: PiggyBank },
+  { label: "Pinjaman", to: "/pinjaman", icon: HandCoins },
+  { label: "Anggota", to: "/anggota", icon: Users },
 ];
 
 export function BottomNav() {
-  const { hash } = useLocation();
-  const active = hash || "beranda";
+  const { pathname } = useLocation();
 
   return (
     <nav aria-label="Menu cepat" className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-4">
-        {items.map(({ label, hash, icon: Icon }) => {
-          const isActive = active === hash;
+        {items.map(({ label, to, icon: Icon }) => {
+          const isActive = pathname === to || (to === "/dashboard" && pathname === "/");
           return (
-            <li key={hash}>
+            <li key={to}>
               <Link
-                to="/dashboard"
-                hash={hash}
+                to={to}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${isActive ? "text-emerald-700" : "text-muted-foreground hover:text-emerald-700"}`}
               >
