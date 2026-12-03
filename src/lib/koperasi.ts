@@ -132,9 +132,30 @@ export const usernameToEmail = (u: string) => (u.includes("@") ? u.trim().toLowe
 export const MIN_MEMBER_PASSWORD = 4;
 export const memberAuthPassword = (pw: string) => `kss#${pw}`;
 
-/** Target simpanan per anggota untuk progress bar (nilai sementara, belum dari pengurus). */
+/** Target simpanan per anggota untuk progress bar (nilai sementara, belum dari pengurus). - CUMA ADA 1 DI SINI, JANGAN BIKIN LAGI DI FILE LAIN */
 export const SAVING_TARGET = 2_000_000;
 export const savingProgress = (total: number, target = SAVING_TARGET) => (target > 0 ? Math.min(1, Math.max(0, total / target)) : 0);
+
+/** Simpanan wajib per bulan — resmi 25rb mulai 2026. Jangan hardcode 50000 lagi di file lain. */
+export const WAJIB_BULANAN = 25000;
+
+/** Hitung tunggakan wajib untuk 1 anggota di 1 tahun. */
+export function hitungTunggakan(memberId: string, data: KopData, year: number) {
+  const now = new Date();
+  const batasBulan = year === now.getFullYear() ? now.getMonth() + 1 : 12;
+  const rows = data.savings.filter((s) => s.member_id === memberId && s.year === year);
+  const bulanNunggak: number[] = [];
+  for (let m = 1; m <= batasBulan; m++) {
+    const r = rows.find((x) => x.month === m);
+    if (!r || Number(r.wajib) < WAJIB_BULANAN) bulanNunggak.push(m);
+  }
+  return {
+    bulan: bulanNunggak,
+    jumlahBulan: bulanNunggak.length,
+    total: bulanNunggak.length * WAJIB_BULANAN,
+    namaBulan: bulanNunggak.map((m) => MONTHS[m - 1]).join(", "),
+  };
+}
 
 /** Flat monthly interest always uses the original principal, not the outstanding balance. */
 export function monthlyLoanPayment(loan: Pick<Loan, "amount" | "tenor_months">, isDummy = false) {
