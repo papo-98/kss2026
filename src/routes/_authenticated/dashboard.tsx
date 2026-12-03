@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, TrendingUp, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { savingsLeaderboardQuery, cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
-import { LOAN_WHATSAPP_GROUP, loanRequestTemplate, computeKas, memberTotals, rupiah } from "@/lib/koperasi";
+import { loanRequestUrl, computeKas, memberTotals, rupiah } from "@/lib/koperasi";
 import { DashboardExtras } from "@/components/kop/DashboardExtras";
 import { LoanActions } from "@/components/kop/LoanActions";
 import { LoanCard } from "@/components/kop/LoanCard";
@@ -47,17 +47,11 @@ function AvailableBalance() {
   const { data } = useSuspenseQuery(kopQuery);
   const { data: role } = useSuspenseQuery(roleQuery);
   const me = data.members.find((m) => m.user_id === role.userId);
-  async function requestLoan() {
+  function requestLoan() {
     if (!me) { toast.error("Akun Anda belum terhubung ke anggota. Pengajuan harus memakai akun anggota sendiri."); return; }
     if (!me.rekening) { toast.error("Rekening belum diisi. Hubungi pengurus koperasi."); return; }
-    const group = window.open("about:blank", "_blank");
-    if (group) group.opener = null;
-    try {
-      await navigator.clipboard.writeText(loanRequestTemplate(me));
-      if (group) group.location.href = LOAN_WHATSAPP_GROUP;
-      else window.location.assign(LOAN_WHATSAPP_GROUP);
-      toast.success("Template pinjaman sudah disalin, tinggal isi Tenor dan Nominal lalu paste di grup WA!");
-    } catch { group?.close(); toast.error("Template belum tersalin. Izinkan akses salin lalu coba lagi."); }
+    toast.success("Pilih grup KSS, template sudah terisi otomatis!");
+    window.location.href = loanRequestUrl(me);
   }
   const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
   return (

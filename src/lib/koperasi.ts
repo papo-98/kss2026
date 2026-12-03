@@ -145,4 +145,7 @@ export function monthlyLoanPayment(loan: Pick<Loan, "amount" | "tenor_months">, 
 export const canManageLoan = (isAdmin: boolean) => isAdmin;
 export const loanRequestTemplate = (member: Pick<Member, "name" | "rekening">) =>
   `*Pinjaman*\nNama: ${member.name}\nTenor:\nNominal:\nRekening: ${member.rekening ?? ""}`;
+/** Link WhatsApp langsung: isi template sudah ter-encode, jadi tidak perlu salin manual. */
+export const loanRequestUrl = (member: Pick<Member, "name" | "rekening">) =>
+  `https://wa.me/?text=${encodeURIComponent(loanRequestTemplate(member))}`;
 export const LOAN_WHATSAPP_GROUP = "https://chat.whatsapp.com/LpsRZWqv7p30N0qYhDDgro?s=cl&p=i&iam=2";

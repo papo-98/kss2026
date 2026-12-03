@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyLoanPayment, canManageLoan, loanRequestTemplate, computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { monthlyLoanPayment, canManageLoan, loanRequestTemplate, loanRequestUrl, computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -84,6 +84,14 @@ describe("monthly flat payment and permissions", () => {
     const request = loanRequestTemplate({ name: "Sujana", rekening: "BCA 6485011441" });
     expect(request).toContain("Rekening: BCA 6485011441");
     expect(request).not.toContain("6485011459");
+  });
+  it("request link opens WhatsApp with the template already encoded", () => {
+    const url = loanRequestUrl({ name: "Sujana", rekening: "BCA 6485011441" });
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true);
+    expect(url).toContain(encodeURIComponent("*Pinjaman*"));
+    expect(decodeURIComponent(url.slice("https://wa.me/?text=".length))).toBe(
+      "*Pinjaman*\nNama: Sujana\nTenor:\nNominal:\nRekening: BCA 6485011441",
+    );
   });
   it("2026 profit split remains 130857 rounded for seven members", () => {
     expect(Math.round(interestSharePerMember(916000, 7))).toBe(130857);
