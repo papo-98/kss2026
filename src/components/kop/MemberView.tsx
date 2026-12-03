@@ -25,7 +25,7 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
     return [...ys].sort((a, b) => b - a);
   }, [data.savings, member.id]);
   const [year, setYear] = useState(years[0] ?? new Date().getFullYear());
-  const [bannerDitutup, setBannerDitutup] = useState(false);
+  const [popupDitutup, setPopupDitutup] = useState(false);
   const rows = data.savings.filter((s) => s.member_id === member.id && s.year === year);
   const deposits = data.deposits.filter((d) => d.member_id === member.id);
   const history = data.history.filter((h) => h.member_id === member.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -33,6 +33,21 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
 
   return (
     <div className="space-y-8">
+      {/* POPUP JUMPSCARE TUNGGAKAN - muncul di tengah, background gelap */}
+      {tunggakan.jumlahBulan > 0 && !popupDitutup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setPopupDitutup(true)}>
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-red-100 text-3xl">⚠️</div>
+            <h2 className="text-xl font-bold text-red-700">Tunggakan Simpanan Wajib!</h2>
+            <p className="mt-2 text-3xl font-extrabold text-red-600">{rupiah(tunggakan.total)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{tunggakan.jumlahBulan} bulan belum lunas</p>
+            <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">Bulan <b>{tunggakan.namaBulan}</b> belum lunas.<br/>Wajib {rupiah(WAJIB_BULANAN)}/bulan. Yuk dilunasi biar status tetap aktif.</p>
+            <button type="button" onClick={() => setPopupDitutup(true)} className="mt-4 w-full rounded-full bg-red-600 py-2.5 font-bold text-white hover:bg-red-700">Saya Mengerti</button>
+            <button type="button" onClick={() => setPopupDitutup(true)} className="mt-2 text-xs text-muted-foreground underline">Tutup</button>
+          </div>
+        </div>
+      )}
+
       <div id="anggota" className="card-soft grid scroll-mt-24 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-card p-5">
         <span className="grid size-14 place-items-center rounded-full bg-primary font-display text-2xl font-bold text-gold">{member.name.charAt(0).toUpperCase()}</span>
         <div className="min-w-0">
@@ -41,16 +56,6 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
           <span className="mt-1 inline-block rounded-full bg-leaf/15 px-2.5 py-0.5 text-xs font-medium text-primary">Anggota Aktif</span>
         </div>
       </div>
-
-      {tunggakan.jumlahBulan > 0 && !bannerDitutup && (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <div>
-            <p className="font-bold">⚠️ Tunggakan Simpanan Wajib {tunggakan.jumlahBulan} bulan — {rupiah(tunggakan.total)}</p>
-            <p className="mt-1 text-red-700/90">Bulan {tunggakan.namaBulan} belum lunas (wajib {rupiah(WAJIB_BULANAN)}/bulan). Yuk dilunasi biar status tetap aktif.</p>
-          </div>
-          <button type="button" onClick={() => setBannerDitutup(true)} className="shrink-0 rounded-full px-2 py-1 text-base leading-none text-red-500 hover:bg-red-100" aria-label="Tutup banner">✕</button>
-        </div>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&>div]:rounded-[20px]">
         <div className="card-soft bg-primary p-5 text-primary-foreground">
