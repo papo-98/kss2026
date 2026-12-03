@@ -29,7 +29,7 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
   const rows = data.savings.filter((s) => s.member_id === member.id && s.year === year);
   const deposits = data.deposits.filter((d) => d.member_id === member.id);
   const history = data.history.filter((h) => h.member_id === member.id).sort((a, b) => b.date.localeCompare(a.date));
-  const tunggakan = hitungTunggakan(member.id, data, year);
+  const tunggakan = hitungTunggakan(member.id, data);
 
   return (
     <div className="space-y-8">
