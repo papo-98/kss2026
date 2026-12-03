@@ -145,18 +145,21 @@ export function hitungTunggakan(memberId: number, data: KopData, year?: number) 
   const tahunSekarang = now.getFullYear();
   const bulanSekarang = now.getMonth() + 1;
 
-  // Kalau year dikasih, hitung tahun itu aja. Kalau nggak, hitung SEMUA tahun dari 2025 sampai sekarang
-  const daftarTahun = year ? [year] : Array.from(new Set(data.savings.filter(s => s.member_id === memberId).map(s => s.year))).concat([2025, tahunSekarang]).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => a - b);
+  // Koperasi baru dibikin Feb 2023, wajib mulai dihitung Maret 2023
+  const TAHUN_MULAI = 2023;
+  const BULAN_MULAI = 3;
+
+  const daftarTahun = year ? [year] : Array.from(new Set(data.savings.filter(s => s.member_id === memberId).map(s => s.year))).concat([TAHUN_MULAI, tahunSekarang]).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => a - b);
 
   let total = 0;
   let jumlahBulan = 0;
   const namaBulanList: string[] = [];
 
   for (const y of daftarTahun) {
+    if (y < TAHUN_MULAI || y > tahunSekarang) continue;
     const maxBulan = y === tahunSekarang ? bulanSekarang : 12;
-    // Kalau tahunnya di masa depan, skip
-    if (y > tahunSekarang) continue;
-    for (let m = 1; m <= maxBulan; m++) {
+    const minBulan = y === TAHUN_MULAI ? BULAN_MULAI : 1;
+    for (let m = minBulan; m <= maxBulan; m++) {
       const row = data.savings.find(s => s.member_id === memberId && s.year === y && s.month === m);
       const sudahBayar = row && Number(row.wajib) >= WAJIB_BULANAN;
       if (!sudahBayar) {
