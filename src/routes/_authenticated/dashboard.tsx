@@ -67,21 +67,21 @@ function AvailableBalance() {
           <Button variant="outline" size="sm" onClick={requestLoan} className="rounded-full border-gold/70 bg-transparent text-primary-foreground hover:bg-gold/20 hover:text-primary-foreground">Ajukan Pinjaman</Button>
         </div>
       </div>
-      <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} />
+      <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} totalAll={b.totalInterestAllYears} />
     </section>
   );
 }
 
-function InterestByYear({ rows, memberCount }: { rows: { year: number; total: number; share: number; distributed: boolean }[]; memberCount: number }) {
+function InterestByYear({ rows, memberCount, totalAll }: { rows: { year: number; total: number; share: number; distributed: boolean }[]; memberCount: number; totalAll: number }) {
   const year = new Date().getFullYear();
   const cur = rows.find((r) => r.year === year) ?? { year, total: 0, share: 0, distributed: false };
   const past = rows.filter((r) => r.year !== year).sort((a, b) => b.year - a.year);
   return (
     <div className="card-soft relative min-w-0 border border-gold/30 bg-gold-soft p-6">
       <span className="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-gold/25 text-primary"><TrendingUp className="size-5" aria-hidden /></span>
-      <h2 className="pr-12 text-sm font-medium text-muted-foreground">Pendapatan bunga {cur.year} per anggota</h2>
-      <p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(cur.share)}</p>
-      <p className="mt-2 text-xs text-muted-foreground sm:text-sm">Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
+      <h2 className="pr-12 text-sm font-medium text-muted-foreground">Pendapatan bunga semua tahun</h2>
+<p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(totalAll)}</p>
+<p className="mt-2 text-xs text-muted-foreground sm:text-sm">Total semua tahun • Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
       {past.length > 0 && (
         <ul className="mt-4 space-y-2 border-t border-gold/30 pt-4">
           {past.map((r) => (
