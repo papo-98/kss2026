@@ -140,21 +140,34 @@ export const savingProgress = (total: number, target = SAVING_TARGET) => (target
 export const WAJIB_BULANAN = 25000;
 
 /** Hitung tunggakan wajib untuk 1 anggota di 1 tahun. */
-export function hitungTunggakan(memberId: string, data: KopData, year: number) {
+export function hitungTunggakan(memberId: number, data: KopData, year?: number) {
   const now = new Date();
-  const batasBulan = year === now.getFullYear() ? now.getMonth() + 1 : 12;
-  const rows = data.savings.filter((s) => s.member_id === memberId && s.year === year);
-  const bulanNunggak: number[] = [];
-  for (let m = 1; m <= batasBulan; m++) {
-    const r = rows.find((x) => x.month === m);
-    if (!r || Number(r.wajib) < WAJIB_BULANAN) bulanNunggak.push(m);
+  const tahunSekarang = now.getFullYear();
+  const bulanSekarang = now.getMonth() + 1;
+
+  // Kalau year dikasih, hitung tahun itu aja. Kalau nggak, hitung SEMUA tahun dari 2025 sampai sekarang
+  const daftarTahun = year ? [year] : Array.from(new Set(data.savings.filter(s => s.member_id === memberId).map(s => s.year))).concat([2025, tahunSekarang]).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => a - b);
+
+  let total = 0;
+  let jumlahBulan = 0;
+  const namaBulanList: string[] = [];
+
+  for (const y of daftarTahun) {
+    const maxBulan = y === tahunSekarang ? bulanSekarang : 12;
+    // Kalau tahunnya di masa depan, skip
+    if (y > tahunSekarang) continue;
+    for (let m = 1; m <= maxBulan; m++) {
+      const row = data.savings.find(s => s.member_id === memberId && s.year === y && s.month === m);
+      const sudahBayar = row && Number(row.wajib) >= WAJIB_BULANAN;
+      if (!sudahBayar) {
+        total += WAJIB_BULANAN;
+        jumlahBulan += 1;
+        namaBulanList.push(`${MONTHS[m - 1]} ${y}`);
+      }
+    }
   }
-  return {
-    bulan: bulanNunggak,
-    jumlahBulan: bulanNunggak.length,
-    total: bulanNunggak.length * WAJIB_BULANAN,
-    namaBulan: bulanNunggak.map((m) => MONTHS[m - 1]).join(", "),
-  };
+
+  return { total, jumlahBulan, namaBulan: namaBulanList.join(", ") };
 }
 
 /** Flat monthly interest always uses the original principal, not the outstanding balance. */
