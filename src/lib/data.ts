@@ -80,3 +80,13 @@ export async function upsertSaving(values: Record<string, unknown>) {
   const { error } = await supabase.from("savings").upsert(values as never, { onConflict: "member_id,year,month" });
   if (error) throw error;
 }
+
+export const savingsLeaderboardQuery = queryOptions({
+  queryKey: ["koperasi", "papan-juara"],
+  refetchInterval: 30000,
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("cooperative_savings_leaderboard");
+    if (error) throw error;
+    return (data ?? []).map((r) => ({ name: r.name, total: Number(r.total_savings), isMe: r.is_me }));
+  },
+});

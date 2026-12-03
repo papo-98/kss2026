@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { monthlyLoanPayment, canManageLoan, loanRequestTemplate, computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -64,5 +64,28 @@ describe("pembagian bunga per tahun", () => {
   it("tahun sampai 2025 sudah dibagikan, 2026 belum", () => {
     expect(isInterestDistributed(2025)).toBe(true);
     expect(isInterestDistributed(2026)).toBe(false);
+  });
+});
+
+describe("monthly flat payment and permissions", () => {
+  it("1700000 for one month totals 1717000", () => {
+    expect(monthlyLoanPayment({ amount: 1700000, tenor_months: 1 })).toEqual({ pokok: 1700000, bunga: 17000, total: 1717000 });
+  });
+  it("interest stays based on original principal after payments", () => {
+    const summary = summarizeLoan(loan, [pay(250000, 15000, "2026-08-06")]);
+    expect(monthlyLoanPayment(summary)).toEqual({ pokok: 250000, bunga: 15000, total: 265000 });
+  });
+  it("dummy correction has no monthly bill or interest", () => {
+    expect(monthlyLoanPayment({ amount: 780000, tenor_months: 1 }, true).total).toBe(0);
+  });
+  it("members cannot manage loans", () => { expect(canManageLoan(false)).toBe(false); });
+  it("admins can manage loans", () => { expect(canManageLoan(true)).toBe(true); });
+  it("request uses only the supplied member account", () => {
+    const request = loanRequestTemplate({ name: "Sujana", rekening: "BCA 6485011441" });
+    expect(request).toContain("Rekening: BCA 6485011441");
+    expect(request).not.toContain("6485011459");
+  });
+  it("2026 profit split remains 130857 rounded for seven members", () => {
+    expect(Math.round(interestSharePerMember(916000, 7))).toBe(130857);
   });
 });

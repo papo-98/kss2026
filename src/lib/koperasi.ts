@@ -1,4 +1,4 @@
-export type Member = { id: string; code: number; name: string; username: string | null; user_id: string | null; is_dummy?: boolean };
+export type Member = { id: string; code: number; name: string; username: string | null; user_id: string | null; is_dummy?: boolean; rekening?: string | null };
 export type Saving = { id: string; member_id: string; year: number; month: number; paid_date: string | null; wajib: number; tabungan: number; deposit: number; method: string | null; note: string | null };
 export type AnnualDeposit = { id: string; member_id: string; year: number; paid_date: string | null; amount: number; status: string | null; method: string | null };
 export type Loan = { id: string; member_id: string; amount: number; tenor_months: number; loan_date: string | null; start_date: string | null; end_date: string | null; note: string | null };
@@ -135,3 +135,14 @@ export const memberAuthPassword = (pw: string) => `kss#${pw}`;
 /** Target simpanan per anggota untuk progress bar (nilai sementara, belum dari pengurus). */
 export const SAVING_TARGET = 2_000_000;
 export const savingProgress = (total: number, target = SAVING_TARGET) => (target > 0 ? Math.min(1, Math.max(0, total / target)) : 0);
+
+/** Flat monthly interest always uses the original principal, not the outstanding balance. */
+export function monthlyLoanPayment(loan: Pick<Loan, "amount" | "tenor_months">, isDummy = false) {
+  const pokok = isDummy ? 0 : Math.round(Number(loan.amount) / Math.max(1, loan.tenor_months));
+  const bunga = monthlyInterest(loan.amount, isDummy);
+  return { pokok, bunga, total: pokok + bunga };
+}
+export const canManageLoan = (isAdmin: boolean) => isAdmin;
+export const loanRequestTemplate = (member: Pick<Member, "name" | "rekening">) =>
+  `*Pinjaman*\nNama: ${member.name}\nTenor:\nNominal:\nRekening: ${member.rekening ?? ""}`;
+export const LOAN_WHATSAPP_GROUP = "https://chat.whatsapp.com/LpsRZWqv7p30N0qYhDDgro?s=cl&p=i&iam=2";

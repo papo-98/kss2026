@@ -6,8 +6,9 @@ import { ArrowLeft, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteRow, kopQuery, roleQuery, saveRow, upsertSaving, type TableName } from "@/lib/data";
 import { setMemberLogin } from "@/lib/accounts.functions";
-import { MONTHS, memberTotals, monthlyInterest, rupiah, tanggal, type Saving } from "@/lib/koperasi";
+import { MONTHS, memberTotals, rupiah, tanggal, type Saving } from "@/lib/koperasi";
 import { RecordDialog, type Field } from "@/components/kop/RecordDialog";
+import { LoanActions } from "@/components/kop/LoanActions";
 import { LoanCard } from "@/components/kop/LoanCard";
 import { SimpleTable, YearPicker } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
@@ -104,7 +105,7 @@ function MemberAdmin() {
           <h1 className="truncate text-4xl">{member.name}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <RecordDialog title="Ubah anggota" fields={[{ name: "code", label: "Nomor anggota", type: "number", required: true }, { name: "name", label: "Nama", required: true }]}
+          <RecordDialog title="Ubah anggota" fields={[{ name: "code", label: "Nomor anggota", type: "number", required: true }, { name: "name", label: "Nama", required: true }, { name: "rekening", label: "Rekening" }]}
             initial={member} onSubmit={save("members", {}, member.id)} trigger={<Button variant="outline" size="sm"><Pencil className="size-4" /> Ubah</Button>} />
           <RecordDialog title="Akun login anggota"
             fields={[{ name: "username", label: "Username", required: true }, { name: "password", label: "Kata sandi baru (min. 4)", type: "password", required: true }]}
@@ -143,16 +144,8 @@ function MemberAdmin() {
             onSubmit={save("loans", { member_id: id })} trigger={<Button size="sm"><Plus className="size-4" /> Tambah pinjaman</Button>} />
           {t.loans.length === 0 && <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada pinjaman.</p>}
           {[...t.loans].sort((a, b) => Number(b.active) - Number(a.active)).map((l) => (
-            <LoanCard key={l.id} loan={l}
-              actions={<>
-                <RecordDialog title="Catat angsuran" fields={paymentFields}
-                  initial={{ pay_date: new Date().toISOString().slice(0, 10), pokok: Math.min(Math.round(l.installment), l.remaining), bunga: monthlyInterest(l.amount, member.is_dummy), method: "Transfer" }}
-                  onSubmit={save("loan_payments", { loan_id: l.id, member_id: id })}
-                  trigger={<Button size="sm" variant="secondary"><Plus className="size-3.5" /> Angsuran</Button>} />
-                <RecordDialog title="Ubah pinjaman" fields={loanFields} initial={l} onSubmit={save("loans", {}, l.id)}
-                  trigger={<Button size="icon" variant="ghost" aria-label="Ubah pinjaman"><Pencil className="size-3.5" /></Button>} />
-                <ConfirmDelete onConfirm={() => del("loans", l.id)} />
-              </>}
+            <LoanCard key={l.id} loan={l} isAdmin isDummy={Boolean(member.is_dummy)}
+              actions={<LoanActions loan={l} member={member} />}
               paymentActions={(p) => rowActions("loan_payments", paymentFields, p)}
             />
           ))}

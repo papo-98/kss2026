@@ -196,6 +196,7 @@ export type Database = {
           id: string
           is_dummy: boolean
           name: string
+          rekening: string | null
           user_id: string | null
           username: string | null
         }
@@ -206,6 +207,7 @@ export type Database = {
           id?: string
           is_dummy?: boolean
           name: string
+          rekening?: string | null
           user_id?: string | null
           username?: string | null
         }
@@ -215,6 +217,7 @@ export type Database = {
           id?: string
           is_dummy?: boolean
           name?: string
+          rekening?: string | null
           user_id?: string | null
           username?: string | null
         }
@@ -310,6 +313,14 @@ export type Database = {
         }[]
       }
       cooperative_kas: { Args: Record<PropertyKey, never>; Returns: number }
+      cooperative_savings_leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          is_me: boolean
+          name: string
+          total_savings: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

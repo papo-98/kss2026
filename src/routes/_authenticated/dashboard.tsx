@@ -2,8 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, TrendingUp, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
-import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
+import { savingsLeaderboardQuery, cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
+import { LOAN_WHATSAPP_GROUP, loanRequestTemplate, computeKas, memberTotals, rupiah } from "@/lib/koperasi";
+import { DashboardExtras } from "@/components/kop/DashboardExtras";
+import { LoanActions } from "@/components/kop/LoanActions";
 import { LoanCard } from "@/components/kop/LoanCard";
 import { MemberView } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: async ({ context }) => {
     const [role, data] = await Promise.all([context.queryClient.ensureQueryData(roleQuery), context.queryClient.ensureQueryData(kopQuery)]);
     if (role.isAdmin || data.members.some((m) => m.user_id === role.userId)) {
-      await context.queryClient.ensureQueryData(cooperativeBalanceQuery);
+      await Promise.all([context.queryClient.ensureQueryData(cooperativeBalanceQuery), context.queryClient.ensureQueryData(savingsLeaderboardQuery)]);
     }
   },
   component: Dashboard,
@@ -36,12 +38,27 @@ function Dashboard() {
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return <div className="space-y-8"><AvailableBalance /><MemberView member={me} data={data} /></div>;
+    return <div className="space-y-8"><AvailableBalance /><DashboardExtras /><MemberView member={me} data={data} /></div>;
   }
-  return <div className="space-y-8"><AvailableBalance /><AdminOverview /></div>;
+  return <div className="space-y-8"><AvailableBalance /><DashboardExtras /><AdminOverview /></div>;
 }
 
 function AvailableBalance() {
+  const { data } = useSuspenseQuery(kopQuery);
+  const { data: role } = useSuspenseQuery(roleQuery);
+  const me = data.members.find((m) => m.user_id === role.userId);
+  async function requestLoan() {
+    if (!me) { toast.error("Akun Anda belum terhubung ke anggota. Pengajuan harus memakai akun anggota sendiri."); return; }
+    if (!me.rekening) { toast.error("Rekening belum diisi. Hubungi pengurus koperasi."); return; }
+    const group = window.open("about:blank", "_blank");
+    if (group) group.opener = null;
+    try {
+      await navigator.clipboard.writeText(loanRequestTemplate(me));
+      if (group) group.location.href = LOAN_WHATSAPP_GROUP;
+      else window.location.assign(LOAN_WHATSAPP_GROUP);
+      toast.success("Template pinjaman sudah disalin, tinggal isi Tenor dan Nominal lalu paste di grup WA!");
+    } catch { group?.close(); toast.error("Template belum tersalin. Izinkan akses salin lalu coba lagi."); }
+  }
   const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
   return (
     <section id="beranda" className="grid scroll-mt-24 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Saldo tersedia koperasi">
@@ -53,7 +70,7 @@ function AvailableBalance() {
         <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75 sm:text-sm">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan • Total simpanan {rupiah(b.totalFunds)} • Pinjaman beredar {rupiah(b.outstanding)}</p>
         <div className="relative mt-5 flex flex-wrap gap-2">
           <Link to="/dashboard" hash="simpanan" className="rounded-full bg-primary-foreground px-4 py-2 text-xs font-semibold text-primary transition hover:bg-gold hover:text-primary-foreground">Lihat Rincian</Link>
-          <button type="button" onClick={() => toast("Untuk mengajukan pinjaman, silakan hubungi pengurus koperasi.")} className="rounded-full border border-gold/70 px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-gold/20">Ajukan Pinjaman</button>
+          <Button variant="outline" size="sm" onClick={requestLoan} className="rounded-full border-gold/70 bg-transparent text-primary-foreground hover:bg-gold/20 hover:text-primary-foreground">Ajukan Pinjaman</Button>
         </div>
       </div>
       <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} />
@@ -149,7 +166,7 @@ function AdminOverview() {
           {dummyRows.flatMap(({ m, t }) => t.loans.map((l) => (
             <div key={l.id} className="space-y-1">
               <Link to="/anggota/$id" params={{ id: m.id }} className="text-sm font-medium hover:text-primary hover:underline">{m.name} #{m.code}</Link>
-              <LoanCard loan={{ ...l, installment: 0 }} />
+              <LoanCard loan={{ ...l, installment: 0 }} isAdmin isDummy actions={<LoanActions loan={l} member={m} />} />
             </div>
           )))}
         </section>

@@ -1,0 +1,32 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { TrendingUp } from "lucide-react";
+import { cooperativeBalanceQuery, savingsLeaderboardQuery } from "@/lib/data";
+import { rupiah } from "@/lib/koperasi";
+import { Progress } from "@/components/ui/progress";
+export function DashboardExtras() {
+  const { data: balance } = useSuspenseQuery(cooperativeBalanceQuery);
+  const { data: rankings } = useSuspenseQuery(savingsLeaderboardQuery);
+  const profit = balance.interestByYear.find((r) => r.year === 2026);
+  const total = profit?.total ?? 0;
+  const share = profit?.share ?? 0;
+  const highest = Math.max(1, ...rankings.map((r) => r.total));
+  const topMe = rankings.findIndex((r) => r.isMe);
+  return <div className="space-y-8">
+    <section aria-label="Profit Berjalan 2026" className="space-y-4">
+      <h2 className="text-2xl">Profit Berjalan 2026</h2>
+      <div className="grid gap-6 border-y border-gold/30 py-5 sm:grid-cols-2">
+        <div><p className="text-sm text-muted-foreground">Bunga terkumpul 2026</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-primary">{rupiah(total)}</p><p className="mt-2 text-xs text-muted-foreground">Terus bertambah setiap ada cicilan masuk</p></div>
+        <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><TrendingUp className="size-4 text-gold" />Jatah per anggota</p><p className="mt-2 text-3xl font-extrabold tabular-nums text-gold">{rupiah(share)}</p><Progress value={balance.memberCount > 0 ? 100 / balance.memberCount : 0} className="mt-3 h-1.5 [&>div]:bg-gold" aria-label="Porsi bunga per anggota" /></div>
+      </div>
+    </section>
+    <section aria-label="Papan Juara Simpanan" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">Papan Juara Simpanan</h2>{topMe >= 0 && topMe < 3 && <span className="rounded-full bg-gold-soft px-3 py-1 text-sm font-semibold text-primary">Kamu di peringkat #{topMe + 1}!</span>}</div>
+      <ol className="divide-y border-y">{rankings.map((r, i) => <li key={r.name} className={`grid grid-cols-[2rem_2.5rem_minmax(0,1fr)] items-center gap-3 px-2 py-4 sm:grid-cols-[2rem_2.5rem_minmax(0,1fr)_minmax(8rem,1fr)] ${r.isMe ? "bg-gold-soft/50" : ""}`}>
+        <span className="text-center text-xl" aria-label={`Peringkat ${i + 1}`}>{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
+        <span className="grid size-10 place-items-center rounded-full bg-primary font-display text-lg text-gold">{r.name.charAt(0)}</span>
+        <div className="min-w-0"><p className="break-words font-medium">{r.name}{r.isMe && <span className="ml-2 text-xs text-muted-foreground">Kamu</span>}</p><p className="text-sm font-semibold tabular-nums text-primary">{rupiah(r.total)}</p></div>
+        <Progress value={Math.max(0, r.total / highest * 100)} className="col-start-3 h-1.5 sm:col-start-auto [&>div]:bg-gold" />
+      </li>)}</ol>
+    </section>
+  </div>;
+}

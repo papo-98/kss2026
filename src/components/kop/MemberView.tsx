@@ -58,7 +58,7 @@ export function MemberView({ member, data }: { member: Member; data: KopData }) 
         {t.activeLoans.length === 0 ? (
           <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pinjaman aktif.</p>
         ) : (
-          t.activeLoans.map((l) => <LoanCard key={l.id} loan={l} />)
+          t.activeLoans.map((l) => <LoanCard key={l.id} loan={l} isDummy={Boolean(member.is_dummy)} />)
         )}
       </section>
 

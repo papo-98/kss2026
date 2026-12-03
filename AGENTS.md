@@ -32,3 +32,7 @@ use the editor.
 - Read cooperative balance through the authenticated aggregate-only `cooperative_balance` RPC, never by widening member detail RLS, so all members see the same total without seeing other members' records.
 - Keep the balance query under the koperasi cache key so existing edit invalidations refresh the aggregate; available balance equals cash (`cooperative_kas` RPC, same flows as computeKas) because users want it to match the bank.
 - Mark correction/dummy members with members.is_dummy; exclude them from outstanding loans and interest in both cooperative_balance and the dashboard, but keep them in computeKas so cash balance matches the bank.
+
+- Read the savings leaderboard via the authenticated aggregate-only RPC; return only names, savings totals and self markers, never accounts or transaction rows, to preserve member privacy.
+- Use the shared LoanCard and LoanActions for all loan surfaces; management controls require the verified admin role and database RLS remains the write boundary.
+- Build loan-request templates only from the authenticated user's own member row; never select another member as a fallback.
