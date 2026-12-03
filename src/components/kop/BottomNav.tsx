@@ -23,10 +23,12 @@ export function BottomNav() {
                 to="/dashboard"
                 hash={hash}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${isActive ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
+                className={`relative flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${isActive ? "text-emerald-700" : "text-muted-foreground hover:text-emerald-700"}`}
               >
                 {isActive && <span className="absolute -top-px h-0.5 w-10 rounded-full bg-gold" />}
-                <Icon className="size-5" />
+                <span className={`grid size-9 place-items-center rounded-full ${isActive ? "bg-emerald-100" : ""}`}>
+                  <Icon className="size-5" />
+                </span>
                 {label}
               </Link>
             </li>
