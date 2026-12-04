@@ -19,7 +19,7 @@ function PinjamanPage() {
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return <MemberView member={me} data={data} />;
+    return <MemberView member={me} data={data} showPopup={false} />;
   }
 
   const rows = data.members.filter((m) => !m.is_dummy).map((m) => ({ m, t: memberTotals(m.id, data) })).filter((r) => r.t.remaining > 0);
