@@ -1,10 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { HandCoins, Home, PiggyBank, Users } from "lucide-react";
+import { HandCoins, Home, PiggyBank, Users, Wallet } from "lucide-react";
 
 const items = [
   { label: "Beranda", to: "/dashboard", icon: Home },
   { label: "Simpanan", to: "/simpanan", icon: PiggyBank },
   { label: "Pinjaman", to: "/pinjaman", icon: HandCoins },
+  { label: "Kas", to: "/kas", icon: Wallet },
   { label: "Anggota", to: "/anggota", icon: Users },
 ];
 
@@ -13,7 +14,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label="Menu cepat" className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {items.map(({ label, to, icon: Icon }) => {
           const isActive = pathname === to || (to === "/dashboard" && pathname === "/");
           return (
@@ -21,7 +22,7 @@ export function BottomNav() {
               <Link
                 to={to}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${isActive ? "text-emerald-700" : "text-muted-foreground hover:text-emerald-700"}`}
+                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${isActive ? "text-emerald-700" : "text-muted-foreground hover:text-emerald-700"}`}
               >
                 {isActive && <span className="absolute -top-px h-0.5 w-10 rounded-full bg-gold" />}
                 <span className={`grid size-9 place-items-center rounded-full ${isActive ? "bg-emerald-100" : ""}`}>
