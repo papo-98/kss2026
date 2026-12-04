@@ -39,9 +39,19 @@ function Dashboard() {
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return <div className="space-y-8"><AvailableBalance /><DashboardExtras /><MemberView member={me} data={data} /></div>;
+    return (
+      <div className="space-y-8">
+        <MemberView member={me} data={data} mode="beranda" showPopup={true} />
+      </div>
+    );
   }
-  return <div className="space-y-8"><AvailableBalance /><DashboardExtras /><AdminOverview /></div>;
+  return (
+    <div className="space-y-8">
+      <AvailableBalance />
+      <DashboardExtras />
+      <AdminOverview />
+    </div>
+  );
 }
 
 function AvailableBalance() {
@@ -81,8 +91,8 @@ function InterestByYear({ rows, memberCount, totalAll }: { rows: { year: number;
     <div className="card-soft relative min-w-0 border border-gold/30 bg-gold-soft p-6">
       <span className="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-gold/25 text-primary"><TrendingUp className="size-5" aria-hidden /></span>
       <h2 className="pr-12 text-sm font-medium text-muted-foreground">Pendapatan bunga semua tahun</h2>
-<p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(totalAll)}</p>
-<p className="mt-2 text-xs text-muted-foreground sm:text-sm">Total semua tahun • Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
+      <p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(totalAll)}</p>
+      <p className="mt-2 text-xs text-muted-foreground sm:text-sm">Total semua tahun • Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
       {past.length > 0 && (
         <ul className="mt-4 space-y-2 border-t border-gold/30 pt-4">
           {past.map((r) => (
@@ -160,7 +170,7 @@ function AdminOverview() {
                 return (
                   <tr key={m.id} className="border-t transition-colors hover:bg-muted/40">
                     <td className="px-4 py-2.5 text-muted-foreground">#{String(m.code).padStart(2, "0")}</td>
-                    <td className="px-3 py-2.5"><Link to="/anggota/$id" params={{ id: m.id }} className="font-medium hover:text-primary hover:underline">{m.name}</Link></td>
+                    <td className="px-3 py-2.5"><Link to="/anggota/$id" params={{ id: m.id }} className="text-sm font-medium hover:text-primary hover:underline">{m.name}</Link></td>
                     <td className="px-3 py-2.5 text-right">{rupiah(t.simpanan)}</td>
                     <td className="px-3 py-2.5 text-right">{rupiah(t.annualDeposit)}</td>
                     <td className={t.remaining > 0 ? "px-3 py-2.5 text-right font-medium text-primary" : "px-3 py-2.5 text-right text-muted-foreground"}>{rupiah(t.remaining)}</td>
