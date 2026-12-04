@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { kopQuery, roleQuery } from "@/lib/data";
+import { kopQuery } from "@/lib/data";
 import { computeKas, MONTHS, rupiah } from "@/lib/koperasi";
 import { YearPicker } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
@@ -18,18 +18,16 @@ export const Route = createFileRoute("/_authenticated/kas")({
     ],
   }),
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(roleQuery), context.queryClient.ensureQueryData(kopQuery)]);
+    await context.queryClient.ensureQueryData(kopQuery);
   },
   component: KasPage,
 });
 
 function KasPage() {
-  const { data: role } = useSuspenseQuery(roleQuery);
   const { data } = useSuspenseQuery(kopQuery);
   const all = computeKas(data, new Date().getFullYear());
   const years = [...new Set([...all.years, new Date().getFullYear()])].sort((a, b) => b - a);
   const [year, setYear] = useState(new Date().getFullYear());
-  if (!role.isAdmin) return <p className="text-muted-foreground">Halaman ini khusus admin.</p>;
   const k = computeKas(data, year);
   const sum = (key: "simpanan" | "deposit" | "bunga" | "denda" | "pokok" | "pinjamanKeluar") => k.rows.reduce((s, r) => s + r[key], 0);
 
@@ -41,7 +39,7 @@ function KasPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">Dihitung otomatis dari data anggota</p>
+          <p className="text-sm text-muted-foreground">Dihitung otomatis dari data anggota • Transparan untuk semua anggota</p>
           <h1 className="text-4xl">Kas {year}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Total masuk <b className="text-primary">{rupiah(totalMasuk)}</b> • Total keluar{" "}
