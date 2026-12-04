@@ -13,7 +13,7 @@ export function BottomNav() {
   const { pathname } = useLocation();
 
   return (
-    <nav aria-label="Menu cepat" className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Menu cepat" className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {items.map(({ label, to, icon: Icon }) => {
           const isActive = pathname === to || (to === "/dashboard" && pathname === "/");
