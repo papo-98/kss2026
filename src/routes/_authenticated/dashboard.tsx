@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Plus, Search, TrendingUp, Wallet } from "lucide-react";
-import { toast } from "sonner";
 import { savingsLeaderboardQuery, cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
-import { loanRequestUrl, computeKas, memberTotals, rupiah } from "@/lib/koperasi";
+import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
 import { DashboardExtras } from "@/components/kop/DashboardExtras";
 import { LoanActions } from "@/components/kop/LoanActions";
 import { LoanCard } from "@/components/kop/LoanCard";
+import { LoanRequestButton } from "@/components/kop/LoanRequestButton";
 import { MemberView } from "@/components/kop/MemberView";
 import { Stat } from "@/components/kop/Stat";
 import { RecordDialog } from "@/components/kop/RecordDialog";
@@ -55,15 +55,6 @@ function Dashboard() {
 }
 
 function AvailableBalance() {
-  const { data } = useSuspenseQuery(kopQuery);
-  const { data: role } = useSuspenseQuery(roleQuery);
-  const me = data.members.find((m) => m.user_id === role.userId);
-  function requestLoan() {
-    if (!me) { toast.error("Akun Anda belum terhubung ke anggota. Pengajuan harus memakai akun anggota sendiri."); return; }
-    if (!me.rekening) { toast.error("Rekening belum diisi. Hubungi pengurus koperasi."); return; }
-    toast.success("Pilih grup KSS, template sudah terisi otomatis!");
-    window.location.href = loanRequestUrl(me);
-  }
   const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
   return (
     <section id="beranda" className="grid scroll-mt-24 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Saldo tersedia koperasi">
@@ -75,7 +66,7 @@ function AvailableBalance() {
         <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75 sm:text-sm">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan • Total simpanan {rupiah(b.totalFunds)} • Pinjaman beredar {rupiah(b.outstanding)}</p>
         <div className="relative mt-5 flex flex-wrap gap-2">
           <Link to="/dashboard" hash="simpanan" className="rounded-full bg-primary-foreground px-4 py-2 text-xs font-semibold text-primary transition hover:bg-gold hover:text-primary-foreground">Lihat Rincian</Link>
-          <Button variant="outline" size="sm" onClick={requestLoan} className="rounded-full border-gold/70 bg-transparent text-primary-foreground hover:bg-gold/20 hover:text-primary-foreground">Ajukan Pinjaman</Button>
+          <LoanRequestButton className="rounded-full border-gold/70 bg-transparent text-primary-foreground hover:bg-gold/20 hover:text-primary-foreground" />
         </div>
       </div>
       <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} totalAll={b.totalInterestAllYears} />

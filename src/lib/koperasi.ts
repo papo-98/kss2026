@@ -140,7 +140,7 @@ export const savingProgress = (total: number, target = SAVING_TARGET) => (target
 export const WAJIB_BULANAN = 25000;
 
 /** Hitung tunggakan wajib untuk 1 anggota di 1 tahun. */
-export function hitungTunggakan(memberId: number, data: KopData, year?: number) {
+export function hitungTunggakan(memberId: string, data: KopData, year?: number) {
   const now = new Date();
   const tahunSekarang = now.getFullYear();
   const bulanSekarang = now.getMonth() + 1;

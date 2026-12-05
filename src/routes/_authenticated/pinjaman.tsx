@@ -5,6 +5,14 @@ import { memberTotals, rupiah } from "@/lib/koperasi";
 import { MemberView } from "@/components/kop/MemberView";
 
 export const Route = createFileRoute("/_authenticated/pinjaman")({
+  head: () => ({ meta: [
+    { title: "Pinjaman — Koperasi KSS" },
+    { name: "description", content: "Pinjaman aktif dan rincian angsuran anggota Koperasi KSS." },
+    { property: "og:title", content: "Pinjaman — Koperasi KSS" },
+    { property: "og:description", content: "Pinjaman aktif dan rincian angsuran anggota Koperasi KSS." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(roleQuery);
     await context.queryClient.ensureQueryData(kopQuery);

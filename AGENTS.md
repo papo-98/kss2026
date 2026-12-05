@@ -36,3 +36,4 @@ use the editor.
 - Read the savings leaderboard via the authenticated aggregate-only RPC; return only names, savings totals and self markers, never accounts or transaction rows, to preserve member privacy.
 - Use the shared LoanCard and LoanActions for all loan surfaces; management controls require the verified admin role and database RLS remains the write boundary.
 - Build loan-request templates only from the authenticated user's own member row; never select another member as a fallback.
+- Use LoanRequestButton on every loan-request surface so both member modes share the same direct, encoded WhatsApp link without clipboard access.

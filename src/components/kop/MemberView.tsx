@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Stat } from "./Stat";
 import { LoanCard } from "./LoanCard";
+import { LoanRequestButton } from "./LoanRequestButton";
 import { MONTHS, SAVING_TARGET, WAJIB_BULANAN, hitungTunggakan, savingProgress, memberTotals, rupiah, savingTotal, tanggal, type KopData, type Member } from "@/lib/koperasi";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -90,7 +91,7 @@ export function MemberView({ member, data, mode = "full", showPopup = true }: { 
         </div>
 
         <section className="space-y-4">
-          <div className="flex items-center justify-between"><h2 className="text-2xl">Pinjaman aktif</h2><Link to="/pinjaman" className="text-sm font-medium text-primary hover:underline">Lihat semua →</Link></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">Pinjaman aktif</h2><div className="flex flex-wrap items-center gap-3"><Link to="/pinjaman" className="text-sm font-medium text-primary hover:underline">Lihat semua →</Link><LoanRequestButton className="rounded-full" /></div></div>
           {t.activeLoans.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pinjaman aktif. Mantap! 🎉</p> : t.activeLoans.slice(0, 2).map((l) => <LoanCard key={l.id} loan={l} isDummy={Boolean(member.is_dummy)} />)}
         </section>
       </div>
@@ -121,7 +122,7 @@ export function MemberView({ member, data, mode = "full", showPopup = true }: { 
         <Stat label="Sisa pinjaman aktif" value={rupiah(t.remaining)} hint={`${t.activeLoans.length} pinjaman aktif`} />
       </div>
       <section id="pinjaman" className="scroll-mt-24 space-y-4">
-        <h2 className="text-2xl">Pinjaman aktif</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">Pinjaman aktif</h2><LoanRequestButton className="rounded-full" /></div>
         {t.activeLoans.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pinjaman aktif.</p> : t.activeLoans.map((l) => <LoanCard key={l.id} loan={l} isDummy={Boolean(member.is_dummy)} />)}
       </section>
       <Tabs id="simpanan" defaultValue="simpanan" className="scroll-mt-24">
