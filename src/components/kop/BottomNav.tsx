@@ -1,12 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { HandCoins, Home, PiggyBank, Users, Wallet } from "lucide-react";
+import { HandCoins, Home, PieChart, PiggyBank, Users } from "lucide-react";
 
 const items = [
   { label: "Beranda", to: "/dashboard", icon: Home },
   { label: "Simpanan", to: "/simpanan", icon: PiggyBank },
   { label: "Pinjaman", to: "/pinjaman", icon: HandCoins },
-  { label: "Kas", to: "/kas", icon: Wallet },
   { label: "Anggota", to: "/anggota", icon: Users },
+  { label: "Pembagian", to: "/pembagian", icon: PieChart },
 ];
 
 export function BottomNav() {

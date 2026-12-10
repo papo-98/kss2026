@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyLoanPayment, canManageLoan, loanRequestTemplate, loanRequestUrl, computeKas, cooperativeAvailableBalance, interestSharePerMember, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
+import { monthlyLoanPayment, canManageLoan, loanRequestTemplate, loanRequestUrl, computeKas, cooperativeAvailableBalance, interestSharePerMember, interestRemaining, canManageInterestDistribution, isInterestDistributed, monthlyInterest, summarizeLoan, type KopData } from "@/lib/koperasi";
 
 const loan = { id: "L1", member_id: "M1", amount: 1500000, tenor_months: 6, loan_date: "2026-07-12", start_date: null, end_date: null, note: null };
 const pay = (pokok: number, bunga: number, d: string) => ({ id: d, loan_id: "L1", member_id: "M1", pay_date: d, pokok, bunga, denda: 0, method: null, note: null });
@@ -40,6 +40,7 @@ describe("kas", () => {
       loans: [loan],
       payments: [pay(250000, 15000, "2026-08-06")],
       history: [],
+      distributions: [],
     };
     const k = computeKas(data, 2026);
     expect(k.opening).toBe(25000);
@@ -95,5 +96,33 @@ describe("monthly flat payment and permissions", () => {
   });
   it("2026 profit split remains 130857 rounded for seven members", () => {
     expect(Math.round(interestSharePerMember(916000, 7))).toBe(130857);
+  });
+  it("a completed 916000 distribution leaves no undistributed interest", () => {
+    expect(interestRemaining(916000, 916000)).toBe(0);
+  });
+  it("only admins can manage an undistributed interest payout", () => {
+    expect(canManageInterestDistribution(false, false)).toBe(false);
+    expect(canManageInterestDistribution(true, false)).toBe(true);
+    expect(canManageInterestDistribution(true, true)).toBe(false);
+  });
+});
+
+describe("pembagian bunga pada kas", () => {
+  it("does not change cash before distribution and reduces it exactly once afterwards", () => {
+    const base: KopData = {
+      members: [],
+      savings: [{ id: "cash", member_id: "M1", year: 2026, month: 1, paid_date: "2026-01-01", wajib: 25000, tabungan: 0, deposit: 0, method: null, note: null }],
+      deposits: [], loans: [], payments: [], history: [], distributions: [],
+    };
+    expect(computeKas(base, 2026).closing).toBe(25000);
+    const after: KopData = {
+      ...base,
+      savings: [...base.savings, { id: "credit", member_id: "M1", year: 2026, month: 12, paid_date: "2026-12-31", wajib: 0, tabungan: 0, deposit: 10000, method: "Pembagian Bunga", note: null }],
+      distributions: [{ id: "D1", year: 2026, total_amount: 10000, member_count: 1, share_amount: 10000, distribution_date: "2026-12-31", distributed_at: "2026-12-31T10:00:00Z", created_by: null, created_at: "2026-12-31T10:00:00Z" }],
+    };
+    const kas = computeKas(after, 2026);
+    expect(kas.rows[11]?.pembagianBunga).toBe(10000);
+    expect(kas.rows[11]?.simpanan).toBe(0);
+    expect(kas.closing).toBe(15000);
   });
 });

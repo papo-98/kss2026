@@ -10,7 +10,7 @@ vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: Reac
 
 const me: Member = { id: "me", code: 1, name: "Sujana", username: "sujana", user_id: "signed-in", rekening: "BCA 6485011441" };
 const other: Member = { ...me, id: "other", name: "Harta", user_id: "other-user", rekening: "BCA 6485011459" };
-const data: KopData = { members: [other, me], savings: [], loans: [], payments: [], deposits: [], history: [] };
+const data: KopData = { members: [other, me], savings: [], loans: [], payments: [], deposits: [], history: [], distributions: [] };
 
 function wrapper(userId: string | null = "signed-in") {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });

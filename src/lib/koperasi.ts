@@ -4,6 +4,9 @@ export type AnnualDeposit = { id: string; member_id: string; year: number; paid_
 export type Loan = { id: string; member_id: string; amount: number; tenor_months: number; loan_date: string | null; start_date: string | null; end_date: string | null; note: string | null };
 export type LoanPayment = { id: string; loan_id: string; member_id: string; pay_date: string | null; pokok: number; bunga: number; denda: number; method: string | null; note: string | null };
 export type LoanHistory = { id: string; member_id: string; date: string; amount: number; bunga: number; denda: number; note: string | null };
+export type InterestDistribution = { id: string; year: number; total_amount: number; member_count: number; share_amount: number; distribution_date: string; distributed_at: string | null; created_by: string | null; created_at: string };
+export type InterestRecipientView = { memberId: string | null; code: number; name: string; label: string; initial: string; amount: number; received: boolean; isMe: boolean };
+export type InterestDistributionPage = { year: number; totalInterest: number; memberCount: number; shareAmount: number; distributionDate: string; distributedAt: string | null; distributed: boolean; canManage: boolean; recipients: InterestRecipientView[] };
 
 export type KopData = {
   members: Member[];
@@ -12,6 +15,7 @@ export type KopData = {
   loans: Loan[];
   payments: LoanPayment[];
   history: LoanHistory[];
+  distributions: InterestDistribution[];
 };
 
 export const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -80,6 +84,8 @@ export const LAST_DISTRIBUTED_INTEREST_YEAR = 2025;
 export const isInterestDistributed = (year: number) => year <= LAST_DISTRIBUTED_INTEREST_YEAR;
 
 export const interestSharePerMember = (totalInterest: number, memberCount: number) => (memberCount > 0 ? totalInterest / memberCount : 0);
+export const interestRemaining = (totalInterest: number, distributedAmount: number) => Math.max(0, totalInterest - distributedAmount);
+export const canManageInterestDistribution = (isAdmin: boolean, distributed: boolean) => isAdmin && !distributed;
 
 /** Pinjaman beredar = sisa pinjaman aktif anggota asli; anggota koreksi (dummy) tidak dihitung. */
 export const realMembers = (members: Member[]) => members.filter((m) => !m.is_dummy);
@@ -92,6 +98,7 @@ export type KasRow = {
   denda: number;
   pokok: number;
   pinjamanKeluar: number;
+  pembagianBunga: number;
   saldo: number;
 };
 
@@ -104,18 +111,26 @@ const ym = (d: string | null) => (d ? { y: Number(d.slice(0, 4)), m: Number(d.sl
  */
 export function computeKas(data: KopData, year: number) {
   const net = (y: number, m: number) => {
-    const r = { simpanan: 0, deposit: 0, bunga: 0, denda: 0, pokok: 0, pinjamanKeluar: 0 };
+    const r = { simpanan: 0, deposit: 0, bunga: 0, denda: 0, pokok: 0, pinjamanKeluar: 0, pembagianBunga: 0 };
     for (const s of data.savings) if (s.year === y && s.month === m) r.simpanan += savingTotal(s);
     for (const d of data.deposits) { const t = ym(d.paid_date); if (t && t.y === y && t.m === m) r.deposit += Number(d.amount); }
     for (const p of data.payments) { const t = ym(p.pay_date); if (t && t.y === y && t.m === m) { r.pokok += Number(p.pokok); r.bunga += Number(p.bunga); r.denda += Number(p.denda); } }
     for (const h of data.history) { const t = ym(h.date); if (t && t.y === y && t.m === m) { r.bunga += Number(h.bunga); r.denda += Number(h.denda); } }
     for (const l of data.loans) { const t = ym(l.loan_date); if (t && t.y === y && t.m === m) r.pinjamanKeluar += Number(l.amount); }
+    for (const d of data.distributions) {
+      const t = ym(d.distribution_date);
+      if (d.distributed_at && t && t.y === y && t.m === m) {
+        // Kredit ke deposit anggota bukan setoran tunai; keluarkan dari arus masuk, lalu catat pembayaran terpisah.
+        r.simpanan -= Number(d.total_amount);
+        r.pembagianBunga += Number(d.total_amount);
+      }
+    }
     return r;
   };
-  const flow = (r: ReturnType<typeof net>) => r.simpanan + r.deposit + r.bunga + r.denda + r.pokok - r.pinjamanKeluar;
+  const flow = (r: ReturnType<typeof net>) => r.simpanan + r.deposit + r.bunga + r.denda + r.pokok - r.pinjamanKeluar - r.pembagianBunga;
   const years = new Set<number>();
   for (const s of data.savings) years.add(s.year);
-  for (const x of [...data.deposits.map((d) => d.paid_date), ...data.payments.map((p) => p.pay_date), ...data.history.map((h) => h.date), ...data.loans.map((l) => l.loan_date)]) {
+  for (const x of [...data.deposits.map((d) => d.paid_date), ...data.payments.map((p) => p.pay_date), ...data.history.map((h) => h.date), ...data.loans.map((l) => l.loan_date), ...data.distributions.map((d) => d.distribution_date)]) {
     const t = ym(x); if (t) years.add(t.y);
   }
   let saldo = 0;

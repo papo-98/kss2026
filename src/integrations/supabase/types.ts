@@ -53,6 +53,86 @@ export type Database = {
           },
         ]
       }
+      interest_distribution_recipients: {
+        Row: {
+          amount: number
+          created_at: string
+          distribution_id: string
+          id: string
+          member_id: string
+          received_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          distribution_id: string
+          id?: string
+          member_id: string
+          received_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          distribution_id?: string
+          id?: string
+          member_id?: string
+          received_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interest_distribution_recipients_distribution_id_fkey"
+            columns: ["distribution_id"]
+            isOneToOne: false
+            referencedRelation: "interest_distributions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interest_distribution_recipients_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interest_distributions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          distributed_at: string | null
+          distribution_date: string
+          id: string
+          member_count: number
+          share_amount: number
+          total_amount: number
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          distributed_at?: string | null
+          distribution_date: string
+          id?: string
+          member_count?: number
+          share_amount?: number
+          total_amount?: number
+          year: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          distributed_at?: string | null
+          distribution_date?: string
+          id?: string
+          member_count?: number
+          share_amount?: number
+          total_amount?: number
+          year?: number
+        }
+        Relationships: []
+      }
       loan_history: {
         Row: {
           amount: number
@@ -321,6 +401,11 @@ export type Database = {
           total_savings: number
         }[]
       }
+      distribute_interest: { Args: { p_year: number }; Returns: undefined }
+      ensure_interest_distribution: {
+        Args: { p_year: number }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -328,7 +413,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      interest_distribution_page: { Args: { p_year: number }; Returns: Json }
+      interest_year_total: { Args: { p_year: number }; Returns: number }
       my_member_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      set_interest_recipient_received: {
+        Args: { p_member_id: string; p_received: boolean; p_year: number }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
