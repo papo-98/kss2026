@@ -8,3 +8,5 @@
 - [x] Status penerima serta pembagian satu klik khusus admin.
 - [x] Kategori Pembagian Bunga terpisah di laporan kas tanpa mengubah saldo sebelum dibagikan.
 - [x] Uji perhitungan, hak akses, dan tampilan HP; pembagian dana asli tidak dijalankan saat pemeriksaan.
+- [ ] Sederhanakan dashboard, header, dan kartu angka tanpa mengubah data.
+- [ ] Pindahkan penjelasan serta riwayat ke popup dan rincian; periksa tampilan HP dan desktop.
