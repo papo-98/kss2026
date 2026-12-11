@@ -37,3 +37,5 @@ use the editor.
 - Use the shared LoanCard and LoanActions for all loan surfaces; management controls require the verified admin role and database RLS remains the write boundary.
 - Build loan-request templates only from the authenticated user's own member row; never select another member as a fallback.
 - Use LoanRequestButton on every loan-request surface so both member modes share the same direct, encoded WhatsApp link without clipboard access.
+- Keep interest payouts in the authenticated distribution RPCs with integer-rupiah allocations ordered by member code; this preserves totals and server-verified admin access.
+- Record interest distributions separately in cash reporting and invalidate the koperasi cache after changes; member savings credits are not external cash deposits.

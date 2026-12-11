@@ -50,6 +50,13 @@
       "when": 1796916574034,
       "tag": "0006_interest_distribution",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796953398457,
+      "tag": "0007_exact_interest_distribution_allocations",
+      "breakpoints": true
     }
   ]
 }

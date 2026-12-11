@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedKasRouteImport } from './routes/_authenticated/kas'
+import { Route as AuthenticatedPembagianRouteImport } from './routes/_authenticated/pembagian'
 import { Route as AuthenticatedPinjamanRouteImport } from './routes/_authenticated/pinjaman'
 import { Route as AuthenticatedSimpananRouteImport } from './routes/_authenticated/simpanan'
 import { Route as AuthenticatedAnggotaIndexRouteImport } from './routes/_authenticated/anggota.index'
@@ -43,6 +44,11 @@ const AuthenticatedKasRoute = AuthenticatedKasRouteImport.update({
   path: '/kas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPembagianRoute = AuthenticatedPembagianRouteImport.update({
+  id: '/pembagian',
+  path: '/pembagian',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPinjamanRoute = AuthenticatedPinjamanRouteImport.update({
   id: '/pinjaman',
   path: '/pinjaman',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kas': typeof AuthenticatedKasRoute
+  '/pembagian': typeof AuthenticatedPembagianRoute
   '/pinjaman': typeof AuthenticatedPinjamanRoute
   '/simpanan': typeof AuthenticatedSimpananRoute
   '/anggota/$id': typeof AuthenticatedAnggotaIdRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/kas': typeof AuthenticatedKasRoute
+  '/pembagian': typeof AuthenticatedPembagianRoute
   '/pinjaman': typeof AuthenticatedPinjamanRoute
   '/simpanan': typeof AuthenticatedSimpananRoute
   '/anggota/$id': typeof AuthenticatedAnggotaIdRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/kas': typeof AuthenticatedKasRoute
+  '/_authenticated/pembagian': typeof AuthenticatedPembagianRoute
   '/_authenticated/pinjaman': typeof AuthenticatedPinjamanRoute
   '/_authenticated/simpanan': typeof AuthenticatedSimpananRoute
   '/_authenticated/anggota/$id': typeof AuthenticatedAnggotaIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/dashboard'
     | '/kas'
+    | '/pembagian'
     | '/pinjaman'
     | '/simpanan'
     | '/anggota/$id'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/dashboard'
     | '/kas'
+    | '/pembagian'
     | '/pinjaman'
     | '/simpanan'
     | '/anggota/$id'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_authenticated/dashboard'
     | '/_authenticated/kas'
+    | '/_authenticated/pembagian'
     | '/_authenticated/pinjaman'
     | '/_authenticated/simpanan'
     | '/_authenticated/anggota/$id'
@@ -174,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pembagian': {
+      id: '/_authenticated/pembagian'
+      path: '/pembagian'
+      fullPath: '/pembagian'
+      preLoaderRoute: typeof AuthenticatedPembagianRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pinjaman': {
       id: '/_authenticated/pinjaman'
       path: '/pinjaman'
@@ -208,6 +227,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedKasRoute: typeof AuthenticatedKasRoute
+  AuthenticatedPembagianRoute: typeof AuthenticatedPembagianRoute
   AuthenticatedPinjamanRoute: typeof AuthenticatedPinjamanRoute
   AuthenticatedSimpananRoute: typeof AuthenticatedSimpananRoute
   AuthenticatedAnggotaIdRoute: typeof AuthenticatedAnggotaIdRoute
@@ -217,6 +237,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedKasRoute: AuthenticatedKasRoute,
+  AuthenticatedPembagianRoute: AuthenticatedPembagianRoute,
   AuthenticatedPinjamanRoute: AuthenticatedPinjamanRoute,
   AuthenticatedSimpananRoute: AuthenticatedSimpananRoute,
   AuthenticatedAnggotaIdRoute: AuthenticatedAnggotaIdRoute,

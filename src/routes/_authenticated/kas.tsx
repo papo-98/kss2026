@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/kas")({
     await context.queryClient.ensureQueryData(kopQuery);
   },
   component: KasPage,
+  errorComponent: () => <p role="alert">Laporan kas gagal dimuat. Coba muat ulang halaman.</p>,
+  notFoundComponent: () => <p>Laporan kas tidak ditemukan.</p>,
 });
 
 function KasPage() {
@@ -29,10 +31,10 @@ function KasPage() {
   const years = [...new Set([...all.years, new Date().getFullYear()])].sort((a, b) => b - a);
   const [year, setYear] = useState(new Date().getFullYear());
   const k = computeKas(data, year);
-  const sum = (key: "simpanan" | "deposit" | "bunga" | "denda" | "pokok" | "pinjamanKeluar") => k.rows.reduce((s, r) => s + r[key], 0);
+  const sum = (key: "simpanan" | "deposit" | "bunga" | "denda" | "pokok" | "pinjamanKeluar" | "pembagianBunga") => k.rows.reduce((s, r) => s + r[key], 0);
 
   const totalMasuk = sum("simpanan") + sum("deposit") + sum("pokok") + sum("bunga") + sum("denda");
-  const totalKeluar = sum("pinjamanKeluar");
+  const totalKeluar = sum("pinjamanKeluar") + sum("pembagianBunga");
   const totalBungaDenda = sum("bunga") + sum("denda");
 
   return (
@@ -53,7 +55,7 @@ function KasPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Saldo awal" value={rupiah(k.opening)} hint={`Per 1 Jan ${year}`} />
         <Stat tone="primary" label="Total masuk" value={rupiah(totalMasuk)} hint="Simpanan + Deposit + Angsuran + Bunga + Denda" />
-        <Stat label="Total keluar" value={rupiah(totalKeluar)} hint="Pinjaman keluar" />
+        <Stat label="Total keluar" value={rupiah(totalKeluar)} hint="Pinjaman keluar + Pembagian Bunga" />
         <Stat tone="primary" label="Saldo akhir" value={rupiah(k.closing)} hint={`Per 31 Des ${year}`} />
       </div>
 
@@ -61,7 +63,7 @@ function KasPage() {
         <table className="w-full min-w-[820px] text-sm">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
-              {["Bulan", "Simpanan", "Deposit thn", "Angsuran pokok", "Bunga", "Denda", "Pinjaman keluar", "Saldo kas"].map((h, i) => (
+              {["Bulan", "Simpanan", "Deposit thn", "Angsuran pokok", "Bunga", "Denda", "Pinjaman keluar", "Pembagian Bunga", "Saldo kas"].map((h, i) => (
                 <th key={h} className={i ? "px-3 py-2 text-right font-medium" : "px-4 py-2 font-medium"}>
                   {h}
                 </th>
@@ -70,7 +72,6 @@ function KasPage() {
           </thead>
           <tbody>
             {k.rows.map((r) => {
-              const masukBulan = r.simpanan + r.deposit + r.pokok + r.bunga + r.denda;
               return (
                 <tr key={r.month} className="border-t transition-colors hover:bg-muted/40">
                   <td className="px-4 py-2.5 font-medium">{MONTHS[r.month - 1]}</td>
@@ -82,6 +83,7 @@ function KasPage() {
                   <td className="px-3 py-2.5 text-right font-medium text-destructive tabular-nums">
                     {r.pinjamanKeluar ? "−" + rupiah(r.pinjamanKeluar) : rupiah(0)}
                   </td>
+                  <td className="px-3 py-2.5 text-right text-destructive tabular-nums">{rupiah(r.pembagianBunga)}</td>
                   <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">{rupiah(r.saldo)}</td>
                 </tr>
               );
@@ -93,12 +95,13 @@ function KasPage() {
               <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("pokok"))}</td>
               <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("bunga"))}</td>
               <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("denda"))}</td>
-              <td className="px-3 py-3 text-right text-destructive tabular-nums">−{rupiah(totalKeluar)}</td>
+              <td className="px-3 py-3 text-right text-destructive tabular-nums">−{rupiah(sum("pinjamanKeluar"))}</td>
+              <td className="px-3 py-3 text-right text-destructive tabular-nums">{rupiah(sum("pembagianBunga"))}</td>
               <td className="px-3 py-3 text-right text-primary tabular-nums">{rupiah(k.closing)}</td>
             </tr>
             <tr className="border-t bg-card font-medium">
               <td className="px-4 py-2.5 text-muted-foreground">Total masuk</td>
-              <td colSpan={6} className="px-3 py-2.5 text-right text-muted-foreground">
+              <td colSpan={7} className="px-3 py-2.5 text-right text-muted-foreground">
                 Simpanan + Deposit + Pokok + Bunga + Denda
               </td>
               <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">{rupiah(totalMasuk)}</td>

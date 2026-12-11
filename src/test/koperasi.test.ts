@@ -94,11 +94,11 @@ describe("monthly flat payment and permissions", () => {
       "*Pinjaman*\nNama: Sujana\nTenor:\nNominal:\nRekening: BCA 6485011441",
     );
   });
-  it("2026 profit split remains 130857 rounded for seven members", () => {
-    expect(Math.round(interestSharePerMember(916000, 7))).toBe(130857);
+  it("2026 profit split is 136143 rounded for seven members", () => {
+    expect(Math.round(interestSharePerMember(953000, 7))).toBe(136143);
   });
-  it("a completed 916000 distribution leaves no undistributed interest", () => {
-    expect(interestRemaining(916000, 916000)).toBe(0);
+  it("a completed 953000 distribution leaves no undistributed interest", () => {
+    expect(interestRemaining(953000, 953000)).toBe(0);
   });
   it("only admins can manage an undistributed interest payout", () => {
     expect(canManageInterestDistribution(false, false)).toBe(false);
@@ -108,6 +108,15 @@ describe("monthly flat payment and permissions", () => {
 });
 
 describe("pembagian bunga pada kas", () => {
+  it("records 953000 as a separate payout and leaves cash unchanged until distributed", () => {
+    const distribution = { id: "D2026", year: 2026, total_amount: 953000, member_count: 7, share_amount: 136143, distribution_date: "2026-12-31", distributed_at: null, created_by: null, created_at: "2026-12-11T00:00:00Z" };
+    const before: KopData = { members: [], savings: [{ id: "balance", member_id: "M1", year: 2026, month: 1, paid_date: null, wajib: 0, tabungan: 2969552, deposit: 0, method: null, note: null }], deposits: [], loans: [], payments: [], history: [], distributions: [distribution] };
+    expect(computeKas(before, 2026).closing).toBe(2969552);
+    expect(computeKas(before, 2026).rows[11]?.pembagianBunga).toBe(0);
+    const after: KopData = { ...before, savings: [...before.savings, { id: "credit", member_id: "M1", year: 2026, month: 12, paid_date: null, wajib: 0, tabungan: 0, deposit: 953000, method: "Pembagian Bunga", note: null }], distributions: [{ ...distribution, distributed_at: "2026-12-31T00:00:00Z" }] };
+    expect(computeKas(after, 2026).rows[11]?.pembagianBunga).toBe(953000);
+    expect(computeKas(after, 2026).closing).toBe(2016552);
+  });
   it("does not change cash before distribution and reduces it exactly once afterwards", () => {
     const base: KopData = {
       members: [],
