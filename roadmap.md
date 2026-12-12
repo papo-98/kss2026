@@ -10,3 +10,4 @@
 - [x] Uji perhitungan, hak akses, dan tampilan HP; pembagian dana asli tidak dijalankan saat pemeriksaan.
 - [ ] Sederhanakan dashboard, header, dan kartu angka tanpa mengubah data.
 - [ ] Pindahkan penjelasan serta riwayat ke popup dan rincian; periksa tampilan HP dan desktop.
+- [ ] Pindahkan tampilan anggota dummy ke Riwayat Pembagian dengan rincian yang dibuka per tahun, tanpa mengubah data.

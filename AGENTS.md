@@ -39,3 +39,5 @@ use the editor.
 - Use LoanRequestButton on every loan-request surface so both member modes share the same direct, encoded WhatsApp link without clipboard access.
 - Keep interest payouts in the authenticated distribution RPCs with integer-rupiah allocations ordered by member code; this preserves totals and server-verified admin access.
 - Record interest distributions separately in cash reporting and invalidate the koperasi cache after changes; member savings credits are not external cash deposits.
+- Render the dashboard with the shared DashboardSummary; keep the admin member list inside its details dialog so the main view stays minimal.
+- Historical distribution totals come from existing dummy loan amounts for prior years through the RLS-scoped koperasi query; never infer unrecorded recipient allocations or change cash records to move their presentation.

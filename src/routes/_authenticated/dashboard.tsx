@@ -1,15 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Search, TrendingUp, Wallet } from "lucide-react";
-import { savingsLeaderboardQuery, cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
-import { computeKas, memberTotals, rupiah } from "@/lib/koperasi";
-import { DashboardExtras } from "@/components/kop/DashboardExtras";
-import { LoanActions } from "@/components/kop/LoanActions";
-import { LoanCard } from "@/components/kop/LoanCard";
-import { LoanRequestButton } from "@/components/kop/LoanRequestButton";
-import { MemberView } from "@/components/kop/MemberView";
-import { Stat } from "@/components/kop/Stat";
+import { Plus, Search } from "lucide-react";
+import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
+import { memberTotals } from "@/lib/koperasi";
+import { rupiah } from "@/lib/koperasi";
+import { DashboardSummary } from "@/components/kop/DashboardSummary";
 import { RecordDialog } from "@/components/kop/RecordDialog";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: async ({ context }) => {
     const [role, data] = await Promise.all([context.queryClient.ensureQueryData(roleQuery), context.queryClient.ensureQueryData(kopQuery)]);
     if (role.isAdmin || data.members.some((m) => m.user_id === role.userId)) {
-      await Promise.all([context.queryClient.ensureQueryData(cooperativeBalanceQuery), context.queryClient.ensureQueryData(savingsLeaderboardQuery)]);
+      await Promise.all([context.queryClient.ensureQueryData(cooperativeBalanceQuery)]);
     }
   },
   component: Dashboard,
@@ -37,80 +33,19 @@ function Dashboard() {
   const { data: role } = useSuspenseQuery(roleQuery);
   const { data } = useSuspenseQuery(kopQuery);
   if (!role.isAdmin) {
-    const me = data.members.find((m) => m.user_id === role.userId);
+    const me = data.members.find((m) => m.user_id === role.userId && !m.is_dummy);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return (
-      <div className="space-y-8">
-        <MemberView member={me} data={data} mode="beranda" showPopup={true} />
-      </div>
-    );
+    return <DashboardSummary data={data} member={me} />;
   }
-  return (
-    <div className="space-y-8">
-      <AvailableBalance />
-      <DashboardExtras />
-      <AdminOverview />
-    </div>
-  );
-}
-
-function AvailableBalance() {
-  const { data: b } = useSuspenseQuery(cooperativeBalanceQuery);
-  return (
-    <section id="beranda" className="grid scroll-mt-24 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Saldo tersedia koperasi">
-      <div className="bg-hero card-soft relative overflow-hidden p-6 text-primary-foreground sm:p-8">
-        <Wallet className="absolute top-6 right-6 size-10 text-gold" aria-hidden />
-        <div className="pointer-events-none absolute -right-16 -bottom-16 size-52 rounded-full border border-gold/30" />
-        <h2 className="pr-14 text-sm font-medium text-primary-foreground/80">Saldo Tersedia (Kas di Rekening)</h2>
-        <p className="mt-3 font-sans text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">{rupiah(b.available)}</p>
-        <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75 sm:text-sm">Uang yang benar-benar ada di rekening bank dan bisa dipinjamkan • Total simpanan {rupiah(b.totalFunds)} • Pinjaman beredar {rupiah(b.outstanding)}</p>
-        <div className="relative mt-5 flex flex-wrap gap-2">
-          <Link to="/dashboard" hash="simpanan" className="rounded-full bg-primary-foreground px-4 py-2 text-xs font-semibold text-primary transition hover:bg-gold hover:text-primary-foreground">Lihat Rincian</Link>
-          <LoanRequestButton className="rounded-full border-gold/70 bg-transparent text-primary-foreground hover:bg-gold/20 hover:text-primary-foreground" />
-        </div>
-      </div>
-      <InterestByYear rows={b.interestByYear} memberCount={b.memberCount} totalAll={b.totalInterestAllYears} />
-    </section>
-  );
-}
-
-function InterestByYear({ rows, memberCount, totalAll }: { rows: { year: number; total: number; share: number; distributed: boolean }[]; memberCount: number; totalAll: number }) {
-  const year = new Date().getFullYear();
-  const cur = rows.find((r) => r.year === year) ?? { year, total: 0, share: 0, distributed: false };
-  const past = rows.filter((r) => r.year !== year).sort((a, b) => b.year - a.year);
-  return (
-    <div className="card-soft relative min-w-0 border border-gold/30 bg-gold-soft p-6">
-      <span className="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-gold/25 text-primary"><TrendingUp className="size-5" aria-hidden /></span>
-      <h2 className="pr-12 text-sm font-medium text-muted-foreground">Pendapatan bunga semua tahun</h2>
-      <p className="mt-3 text-3xl font-extrabold tracking-tight text-primary tabular-nums">{rupiah(totalAll)}</p>
-      <p className="mt-2 text-xs text-muted-foreground sm:text-sm">Total semua tahun • Bunga {cur.year} {rupiah(cur.total)} dibagi rata ke {memberCount} anggota • {cur.distributed ? "sudah dibagikan" : "belum dibagikan"}</p>
-      {past.length > 0 && (
-        <ul className="mt-4 space-y-2 border-t border-gold/30 pt-4">
-          {past.map((r) => (
-            <li key={r.year} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
-              <span className="font-semibold">{r.year}</span>
-              <span className="truncate tabular-nums text-muted-foreground">{rupiah(r.share)}/anggota</span>
-              <span className={r.distributed ? "rounded-full bg-leaf/15 px-2 py-0.5 text-[11px] font-medium text-primary" : "rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"}>{r.distributed ? "Sudah Dibagikan" : "Belum Dibagikan"}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  return <DashboardSummary data={data} adminDetails={<AdminOverview />} />;
 }
 
 function AdminOverview() {
   const qc = useQueryClient();
   const { data } = useSuspenseQuery(kopQuery);
   const [search, setSearch] = useState("");
-  const year = new Date().getFullYear();
-  const kas = computeKas(data, year);
   const allRows = data.members.map((m) => ({ m, t: memberTotals(m.id, data) }));
   const rows = allRows.filter((r) => !r.m.is_dummy);
-  const dummyRows = allRows.filter((r) => r.m.is_dummy);
-  const totalSimpanan = allRows.reduce((s, r) => s + r.t.simpanan + r.t.annualDeposit, 0);
-  const outstanding = rows.reduce((s, r) => s + r.t.remaining, 0);
-  const activeCount = rows.reduce((s, r) => s + r.t.activeLoans.length, 0);
   const nextCode = Math.max(0, ...data.members.map((m) => m.code)) + 1;
   const q = search.trim().toLowerCase();
   const filteredRows = q ? rows.filter(({ m }) => m.name.toLowerCase().includes(q) || String(m.code).padStart(2, "0").includes(q)) : rows;
@@ -119,8 +54,7 @@ function AdminOverview() {
     <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div>
-          <p className="text-sm text-muted-foreground">Panel admin</p>
-          <h1 className="text-4xl">Ringkasan koperasi</h1>
+          <h2 className="text-2xl">Daftar Anggota</h2>
         </div>
         <RecordDialog
           title="Tambah anggota"
@@ -129,12 +63,6 @@ function AdminOverview() {
           onSubmit={async (v) => { await saveRow("members", v); await qc.invalidateQueries({ queryKey: ["koperasi"] }); }}
           trigger={<Button><Plus className="size-4" /> Tambah anggota</Button>}
         />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat tone="primary" label="Saldo kas" value={rupiah(kas.closing)} hint={`Per akhir ${year}`} />
-        <Stat label="Total simpanan" value={rupiah(totalSimpanan)} hint="Termasuk deposit tahunan" />
-        <Stat label="Pinjaman beredar" value={rupiah(outstanding)} hint={`${activeCount} pinjaman aktif`} />
-        <Stat label="Anggota" value={String(rows.length)} />
       </div>
       <section id="anggota" className="scroll-mt-24 space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -166,7 +94,7 @@ function AdminOverview() {
                     <td className="px-3 py-2.5 text-right">{rupiah(t.annualDeposit)}</td>
                     <td className={t.remaining > 0 ? "px-3 py-2.5 text-right font-medium text-primary" : "px-3 py-2.5 text-right text-muted-foreground"}>{rupiah(t.remaining)}</td>
                     <td className="px-3 py-2.5">
-                      <span className={hasActive ? "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800" : "rounded-full bg-leaf/15 px-2 py-0.5 text-[11px] font-medium text-primary"}>
+                      <span className={hasActive ? "rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-accent-foreground" : "rounded-full bg-leaf/15 px-2 py-0.5 text-[11px] font-medium text-primary"}>
                         {hasActive ? "Ada Pinjaman Aktif" : "Lunas"}
                       </span>
                     </td>
@@ -181,18 +109,6 @@ function AdminOverview() {
           </table>
         </div>
       </section>
-      {dummyRows.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-2xl">Koreksi / Pembagian Profit (Bukan Pinjaman Asli)</h2>
-          <p className="text-sm text-muted-foreground">Tetap mengurangi saldo kas, tetapi tidak dihitung sebagai pinjaman beredar dan tidak dikenai bunga (0%).</p>
-          {dummyRows.flatMap(({ m, t }) => t.loans.map((l) => (
-            <div key={l.id} className="space-y-1">
-              <Link to="/anggota/$id" params={{ id: m.id }} className="text-sm font-medium hover:text-primary hover:underline">{m.name} #{m.code}</Link>
-              <LoanCard loan={{ ...l, installment: 0 }} isAdmin isDummy actions={<LoanActions loan={l} member={m} />} />
-            </div>
-          )))}
-        </section>
-      )}
     </div>
   );
 }

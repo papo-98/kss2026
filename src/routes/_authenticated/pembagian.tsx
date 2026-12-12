@@ -3,7 +3,8 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { ArrowLeft, Check, CircleDollarSign, Info, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { distributeInterest, interestDistributionQuery, setInterestRecipientReceived } from "@/lib/data";
+import { distributeInterest, interestDistributionQuery, kopQuery, setInterestRecipientReceived } from "@/lib/data";
+import { DistributionHistory } from "@/components/kop/DistributionHistory";
 import { rupiah, tanggal } from "@/lib/koperasi";
 import { INTEREST_DISTRIBUTION_YEAR } from "@/lib/interest-distribution";
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/pembagian")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(pageQuery),
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(pageQuery), context.queryClient.ensureQueryData(kopQuery)]); },
   component: DistributionPage,
   errorComponent: DistributionError,
   notFoundComponent: () => <p>Halaman pembagian tidak ditemukan.</p>,
@@ -74,6 +75,7 @@ function DistributionPage() {
       <div className="flex justify-between gap-4"><dt>Pembagian Bunga ke Anggota</dt><dd className="font-semibold tabular-nums">{rupiah(page.distributed ? page.totalInterest : 0)}</dd></div>
       <div className="flex justify-between gap-4 border-t pt-3"><dt>Sisa Bunga Belum Dibagi</dt><dd className="font-bold tabular-nums text-primary">{rupiah(page.distributed ? 0 : page.totalInterest)}</dd></div>
     </dl><Button asChild variant="link" className="mt-3 px-0"><Link to="/kas">Lihat Laporan Kas <ArrowLeft className="rotate-180" /></Link></Button></section>
+    <DistributionHistory />
     {page.canManage && <div className="sticky bottom-20 z-10 border-t bg-background/95 py-4 backdrop-blur"><Button className="h-12 w-full rounded-xl" disabled={busy || !page.memberCount || page.totalInterest <= 0} onClick={() => payout.mutate()}><Send />{payout.isPending ? "Membagikan…" : "Bagikan Sekarang"}</Button><p className="mt-2 text-center text-xs text-muted-foreground">Semua penerima ditandai Sudah Terima; kas berkurang {rupiah(page.totalInterest)}.</p></div>}
   </div>;
 }
