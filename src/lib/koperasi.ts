@@ -201,3 +201,70 @@ export const loanRequestTemplate = (member: Pick<Member, "name" | "rekening">) =
 export const loanRequestUrl = (member: Pick<Member, "name" | "rekening">) =>
   `https://wa.me/?text=${encodeURIComponent(loanRequestTemplate(member))}`;
 export const LOAN_WHATSAPP_GROUP = "https://chat.whatsapp.com/LpsRZWqv7p30N0qYhDDgro?s=cl&p=i&iam=2";
+
+// === RIWAYAT PEMBAGIAN PROFIT BUNGA - SUDAH DIPINDAH KE SINI ===
+// Urutan perMember = urutan 7 anggota yang sama, urut dari code terkecil.
+// Anggota di depan dapat nominal pembulatan ke atas, sisanya pembulatan ke bawah,
+// biar totalnya pas tanpa selisih 1 rupiah.
+
+export type ProfitHistory = {
+  year: number;
+  total: number;
+  perMember: number[];
+  note: string;
+};
+
+export const PROFIT_HISTORY: ProfitHistory[] = [
+  {
+    year: 2026,
+    total: 953000,
+    // JANGAN DIUBAH - 6 orang @136.143 + 1 orang @136.142 = 953.000
+    perMember: [136143, 136143, 136143, 136143, 136143, 136143, 136142],
+    note: "Pembagian Profit Bunga 2026",
+  },
+  {
+    year: 2025,
+    total: 780000,
+    // 4 orang @111.429 + 3 orang @111.428 = 780.000
+    // 4 x 111429 = 445716, 3 x 111428 = 334284
+    perMember: [111429, 111429, 111429, 111429, 111428, 111428, 111428],
+    note: "Pembagian Profit Bunga 2025",
+  },
+  {
+    year: 2024,
+    total: 340500,
+    // 6 orang @48.643 + 1 orang @48.642 = 340.500
+    // 6 x 48643 = 291858, 1 x 48642 = 48642
+    perMember: [48643, 48643, 48643, 48643, 48643, 48643, 48642],
+    note: "Pembagian Profit Bunga 2024",
+  },
+  {
+    year: 2023,
+    total: 236000,
+    // 2 orang @33.715 + 5 orang @33.714 = 236.000
+    // 2 x 33715 = 67430, 5 x 33714 = 168570
+    perMember: [33715, 33715, 33714, 33714, 33714, 33714, 33714],
+    note: "Pembagian Profit Bunga 2023",
+  },
+];
+
+/** Ambil rincian per anggota untuk 1 tahun. Balik [] kalau tahun belum ada di riwayat. */
+export function profitSharesForYear(year: number): number[] {
+  return PROFIT_HISTORY.find((h) => h.year === year)?.perMember ?? [];
+}
+
+/** Ambil jatah 1 anggota berdasarkan urutannya (0-6) di tahun itu. */
+export function profitShareForMember(year: number, memberIndex: number): number {
+  const shares = profitSharesForYear(year);
+  return shares[memberIndex] ?? 0;
+}
+
+/** Cek total riwayat - semua harus true. */
+export function checkProfitHistory() {
+  return PROFIT_HISTORY.map((h) => ({
+    year: h.year,
+    total: h.total,
+    sumPerMember: h.perMember.reduce((s, v) => s + v, 0),
+    isValid: h.perMember.reduce((s, v) => s + v, 0) === h.total,
+  }));
+}
