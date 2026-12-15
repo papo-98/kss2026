@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TrendingUp } from "lucide-react";
 import { cooperativeBalanceQuery, savingsLeaderboardQuery } from "@/lib/data";
-import { rupiah } from "@/lib/koperasi";
+import { PROFIT_HISTORY, isInterestDistributed, rupiah } from "@/lib/koperasi";
 import { Progress } from "@/components/ui/progress";
 
 export function DashboardExtras() {
@@ -46,6 +46,37 @@ export function DashboardExtras() {
           <div className="min-w-0"><p className="break-words font-medium">{r.name}{r.isMe && <span className="ml-2 text-xs text-muted-foreground">Kamu</span>}</p><p className="text-sm font-semibold tabular-nums text-primary">{rupiah(r.total)}</p></div>
           <Progress value={Math.max(0, r.total / highest * 100)} className="col-start-3 h-1.5 sm:col-start-auto [&>div]:bg-gold" />
         </li>)}</ol>
+      </section>
+
+      {/* === RIWAYAT PEMBAGIAN - BARU DITAMBAH, AMBIL DARI PROFIT_HISTORY DI koperasi.ts === */}
+      <section aria-label="Riwayat Pembagian" className="space-y-4">
+        <h2 className="text-2xl">Riwayat Pembagian</h2>
+        <div className="space-y-4">
+          {PROFIT_HISTORY.map((h) => {
+            const sudahDibagi = isInterestDistributed(h.year);
+            return (
+              <div key={h.year} className="rounded-xl border bg-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-bold">{h.note} - {h.year}</p>
+                  <div className="flex items-center gap-2">
+                    <span className={sudahDibagi ? "rounded-full bg-leaf/15 px-2.5 py-1 text-xs font-medium text-primary" : "rounded-full bg-gold-soft px-2.5 py-1 text-xs font-medium text-primary"}>
+                      {sudahDibagi ? "Sudah Dibagikan" : "Rencana / Belum Dibagikan"}
+                    </span>
+                    <p className="font-bold">{rupiah(h.total)}</p>
+                  </div>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">Dibagi ke 7 anggota yang sama</p>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+                  {h.perMember.map((amount, i) => (
+                    <div key={i} className="rounded-lg bg-muted/50 px-3 py-2">
+                      Anggota #{String(i + 1).padStart(2, "0")} - {rupiah(amount)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
     </div>
   );
