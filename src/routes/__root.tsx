@@ -85,12 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Koperasi KSS" },
       { name: "description", content: "Simpanan, pinjaman dan kas Koperasi KSS dalam satu tempat." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Koperasi KSS" },
       { property: "og:title", content: "Koperasi KSS" },
       { property: "og:description", content: "Simpanan, pinjaman dan kas Koperasi KSS dalam satu tempat." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -135,6 +134,43 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // === HIDE BADGE "EDIT WITH LOVABLE" ===
+  useEffect(() => {
+    const css = `
+      a[href*="lovable"],
+      a[href*="lovable.dev"],
+      [data-lovable-badge],
+      .lovable-badge,
+      #lovable-badge,
+      iframe[src*="lovable"],
+      div[style*="lovable"] {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+      }
+    `;
+    const style = document.createElement("style");
+    style.setAttribute("data-hide-lovable", "true");
+    style.innerHTML = css;
+    document.head.appendChild(style);
+
+    // Lovable kadang nyuntik badge-nya telat, jadi kita pantau terus
+    const hideNodes = () => {
+      document.querySelectorAll('a[href*="lovable"], [data-lovable-badge], .lovable-badge, #lovable-badge').forEach((el) => {
+        (el as HTMLElement).style.display = "none";
+      });
+    };
+    hideNodes();
+    const observer = new MutationObserver(hideNodes);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      style.remove();
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
