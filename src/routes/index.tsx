@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Clock, Lock, User } from "lucide-react";
+import { ArrowRight, Asterisk, Clock, Eye, EyeOff, Lock, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usernameToEmail, memberAuthPassword } from "@/lib/koperasi";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
 
@@ -49,43 +50,92 @@ function LoginPage() {
 
   return (
     <main className="bg-login relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10">
-      <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full border border-gold/30" />
-      <div className="pointer-events-none absolute -right-28 -bottom-28 size-96 rounded-full border border-primary-foreground/20" />
-      <div className="relative w-full max-w-sm text-center text-primary-foreground">
-        <p className="font-display text-6xl font-bold tracking-wider">KSS</p>
-        <p className="mt-2 text-base font-medium">Koperasi Keluarga Sehat Sejahtera</p>
-        <p className="mt-1 text-sm italic text-gold">Sehat Keluarganya, Sejahtera Koperasinya</p>
-        <LiveClock />
+      <div className="pointer-events-none absolute -top-12 -left-12 size-72 rounded-full bg-[radial-gradient(circle,rgba(180,241,5,0.18)_0%,rgba(180,241,5,0)_70%)]" />
+      <div className="pointer-events-none absolute -right-12 -bottom-24 size-96 rounded-full bg-[radial-gradient(circle,rgba(180,241,5,0.18)_0%,rgba(180,241,5,0)_70%)]" />
+
+      <div className="relative z-10 w-full max-w-[450px] rounded-[24px] border border-[#E9EFEF] bg-white p-7 shadow-[0_20px_50px_rgba(11,19,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_30px_60px_rgba(11,19,15,0.12)] sm:p-10">
+        <div className="mb-4 flex items-center justify-center gap-2.5 text-2xl font-extrabold tracking-tight text-[#051C12]">
+          <Asterisk className="spark-spin-slow size-7 text-[#072F1F]" strokeWidth={2.75} />
+          <span>Koperasi KSS</span>
+        </div>
+
+        <p className="text-center text-sm font-medium text-[#6C7E75]">
+          Keluarga Sehat Sejahtera • Silakan masuk ke dashboard
+        </p>
+
+        <div className="mt-4 flex justify-center">
+          <LiveClock />
+        </div>
+
+        <form onSubmit={submit} className="mt-7 space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="username" className="text-xs font-bold text-[#0B130F]">
+              Username atau email
+            </Label>
+            <div className="relative flex items-center">
+              <User className="pointer-events-none absolute left-4 size-4 text-[#6C7E75]" />
+              <Input
+                id="username"
+                className="h-12 rounded-[14px] border-[#E9EFEF] bg-[#F4F6F5] pl-11 pr-4 text-sm font-semibold text-[#0B130F] placeholder:text-[#879A91] focus-visible:border-[#072F1F] focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[#B4F105]/20"
+                placeholder="username atau email@kss.id"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-xs font-bold text-[#0B130F]">
+              Kata sandi
+            </Label>
+            <div className="relative flex items-center">
+              <Lock className="pointer-events-none absolute left-4 size-4 text-[#6C7E75]" />
+              <Input
+                id="password"
+                className="h-12 rounded-[14px] border-[#E9EFEF] bg-[#F4F6F5] pl-11 pr-11 text-sm font-semibold text-[#0B130F] placeholder:text-[#879A91] focus-visible:border-[#072F1F] focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[#B4F105]/20"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+                className="absolute right-4 text-[#6C7E75] transition-colors hover:text-[#072F1F]"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            disabled={busy}
+            className="group flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-[#072F1F] text-sm font-bold text-white shadow-[0_2px_8px_rgba(11,19,15,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#051C12] hover:shadow-[0_4px_12px_rgba(180,241,5,0.2)]"
+          >
+            <span>{busy ? "Memproses…" : "Masuk ke Dashboard"}</span>
+            {!busy && <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />}
+          </Button>
+
+          {needsSetup && (
+            <p className="rounded-[14px] border border-[#B4F105]/40 bg-[#B4F105]/15 p-3 text-sm font-medium text-[#051C12]">
+              Belum ada admin.{" "}
+              <Link to="/setup" className="font-bold underline">
+                Buat akun admin pertama
+              </Link>
+            </p>
+          )}
+        </form>
+
+        <p className="mt-7 text-center text-xs font-semibold text-[#6C7E75]">
+          KSS © 2026 — Sehat Keluarganya, Sejahtera Koperasinya
+        </p>
       </div>
-      <form onSubmit={submit} className="relative mt-8 w-full max-w-sm space-y-5 rounded-3xl bg-card p-6 text-card-foreground shadow-2xl shadow-primary/30 sm:p-8">
-        <div>
-          <h1 className="text-2xl">Masuk</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Gunakan username dari pengurus koperasi. Admin masuk dengan email.</p>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="username">Username atau email</Label>
-          <div className="relative">
-            <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="username" className="h-11 rounded-xl pl-10" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="password">Kata sandi</Label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="password" className="h-11 rounded-xl pl-10" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-          </div>
-        </div>
-        <Button type="submit" className="h-11 w-full rounded-xl font-bold transition-all hover:-translate-y-0.5 hover:shadow-lg" disabled={busy}>
-          {busy ? "Memproses…" : "Masuk"}
-        </Button>
-        {needsSetup && (
-          <p className="rounded-md bg-accent p-3 text-sm text-accent-foreground">
-            Belum ada admin. <Link to="/setup" className="font-medium underline">Buat akun admin pertama</Link>
-          </p>
-        )}
-        <p className="text-center text-xs text-muted-foreground">KSS © 2026 - Keluarga Sehat Sejahtera</p>
-      </form>
     </main>
   );
 }
@@ -101,9 +151,9 @@ function LiveClock() {
   const date = now?.toLocaleDateString("id-ID", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const time = now?.toLocaleTimeString("id-ID", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ":");
   return (
-    <p className="mx-auto mt-5 inline-flex min-h-8 items-center gap-2 rounded-full border border-gold/40 bg-primary-foreground/10 px-4 py-1.5 text-xs font-medium backdrop-blur-sm tabular-nums sm:text-sm">
-      <Clock className="size-3.5 shrink-0 text-gold" />
-      {now ? `${date} - ${time} WITA` : "\u00a0"}
+    <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#E9EFEF] bg-[#F4F6F5] px-4 py-1 text-xs font-semibold text-[#072F1F] tabular-nums">
+      <Clock className="size-3.5 shrink-0 text-[#072F1F]" />
+      {now ? `${date} • ${time} WITA` : "\u00a0"}
     </p>
   );
 }

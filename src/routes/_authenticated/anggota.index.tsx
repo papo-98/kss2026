@@ -29,7 +29,7 @@ function AnggotaPage() {
 
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
-    if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
+    if (!me) return <p className="text-[#6C7E75]">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
     return <MemberView member={me} data={data} showPopup={false} />;
   }
 
@@ -40,36 +40,71 @@ function AnggotaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted-foreground">Page Anggota</p>
-        <h1 className="text-4xl">Daftar Anggota</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Menampilkan {filtered.length} dari {rows.length} anggota</p>
+        <p className="text-sm font-medium text-[#6C7E75]">Page Anggota</p>
+        <h1 className="text-3xl font-extrabold text-[#0B130F] sm:text-4xl">Daftar Anggota</h1>
+        <p className="mt-1.5 text-sm text-[#6C7E75]">Menampilkan {filtered.length} dari {rows.length} anggota</p>
       </div>
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau nomor anggota..." className="w-full rounded-xl border bg-card py-2.5 pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary" />
-      </div>
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-            <tr><th className="px-4 py-2 font-medium">No</th><th className="px-3 py-2 font-medium">Nama</th><th className="px-3 py-2 text-right font-medium">Simpanan</th><th className="px-3 py-2 text-right font-medium">Sisa Pinjaman</th><th className="px-3 py-2 font-medium">Status</th><th className="px-3 py-2 font-medium">Login</th></tr>
-          </thead>
-          <tbody>
-            {filtered.map(({ m, t }) => {
-              const hasActive = t.activeLoans.length > 0 || t.remaining > 0;
-              return (
-                <tr key={m.id} className="border-t hover:bg-muted/40">
-                  <td className="px-4 py-2.5 text-muted-foreground">#{String(m.code).padStart(2, "0")}</td>
-                  <td className="px-3 py-2.5"><Link to="/anggota/$id" params={{ id: m.id }} className="font-medium hover:text-primary hover:underline">{m.name}</Link></td>
-                  <td className="px-3 py-2.5 text-right">{rupiah(t.simpanan)}</td>
-                  <td className="px-3 py-2.5 text-right">{rupiah(t.remaining)}</td>
-                  <td className="px-3 py-2.5"><span className={hasActive ? "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800" : "rounded-full bg-leaf/15 px-2 py-0.5 text-[11px] font-medium text-primary"}>{hasActive ? "Ada Pinjaman Aktif" : "Lunas"}</span></td>
-                  <td className="px-3 py-2.5 text-muted-foreground">{m.user_id ? m.username : "Belum"}</td>
+
+      <div className="overflow-hidden rounded-[18px] border border-[#0B130F]/[0.06] bg-white shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0B130F]/[0.06] bg-white p-5">
+          <div className="relative w-full max-w-xs">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6C7E75]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama atau nomor anggota..."
+              className="w-full rounded-[14px] border border-[#0B130F]/10 bg-[#FDFDFD] py-2 pr-4 pl-10 text-sm font-medium text-[#0B130F] outline-none placeholder:text-[#6C7E75]/60 focus:border-[#072F1F] focus:ring-3 focus:ring-[#072F1F]/[0.08]"
+            />
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[#0B130F]/[0.08] bg-[#F8FAF9] text-left text-xs font-bold tracking-[0.05em] text-[#6C7E75] uppercase">
+                <th className="px-5 py-3.5 whitespace-nowrap">No</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Nama</th>
+                <th className="px-4 py-3.5 text-right whitespace-nowrap">Simpanan</th>
+                <th className="px-4 py-3.5 text-right whitespace-nowrap">Sisa Pinjaman</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                <th className="px-5 py-3.5 whitespace-nowrap">Login</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#0B130F]/[0.05]">
+              {filtered.map(({ m, t }) => {
+                const hasActive = t.activeLoans.length > 0 || t.remaining > 0;
+                return (
+                  <tr key={m.id} className="transition-colors hover:bg-[#B4F105]/[0.04]">
+                    <td className="px-5 py-3.5 font-semibold text-[#6C7E75] whitespace-nowrap">#{String(m.code).padStart(2, "0")}</td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <Link to="/anggota/$id" params={{ id: m.id }} className="font-bold text-[#0B130F] hover:text-[#072F1F] hover:underline">
+                        {m.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-bold text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(t.simpanan)}</td>
+                    <td className="px-4 py-3.5 text-right font-bold text-[#072F1F] tabular-nums whitespace-nowrap">{rupiah(t.remaining)}</td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                          hasActive ? "bg-[#FFEDD5] text-[#F97316]" : "bg-[#DCFCE7] text-[#22C55E]"
+                        }`}
+                      >
+                        <span className={`size-1.5 rounded-full ${hasActive ? "bg-[#F97316]" : "bg-[#22C55E]"}`} />
+                        {hasActive ? "Ada Pinjaman Aktif" : "Lunas"}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 font-medium text-[#6C7E75] whitespace-nowrap">{m.user_id ? m.username : "Belum"}</td>
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center font-medium text-[#6C7E75]">Tidak ada anggota yang cocok.</td>
                 </tr>
-              );
-            })}
-            {filtered.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">Tidak ada anggota yang cocok.</td></tr>}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

@@ -10,10 +10,12 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) throw redirect({ to: "/" });
   },
   component: () => (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#F4F6F5]">
       <AppHeader />
-      <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6">
-        <Outlet />
+      <main className="min-h-screen px-4 pt-6 pb-28 sm:px-6 lg:pl-[284px] lg:pr-8 lg:pb-12">
+        <div className="mx-auto max-w-6xl">
+          <Outlet />
+        </div>
       </main>
       <BottomNav />
     </div>

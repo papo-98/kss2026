@@ -26,34 +26,50 @@ function PinjamanPage() {
 
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId);
-    if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
+    if (!me) return <p className="text-[#6C7E75]">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
     return <MemberView member={me} data={data} showPopup={false} />;
   }
 
   const rows = data.members.filter((m) => !m.is_dummy).map((m) => ({ m, t: memberTotals(m.id, data) })).filter((r) => r.t.remaining > 0);
   const total = rows.reduce((s, r) => s + r.t.remaining, 0);
+
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted-foreground">Page Pinjaman</p>
-        <h1 className="text-4xl">Pinjaman Beredar</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Total beredar: <b className="text-primary">{rupiah(total)}</b> • {rows.length} anggota masih punya pinjaman</p>
+        <p className="text-sm font-medium text-[#6C7E75]">Page Pinjaman</p>
+        <h1 className="text-3xl font-extrabold text-[#0B130F] sm:text-4xl">Pinjaman Beredar</h1>
+        <p className="mt-1.5 text-sm text-[#6C7E75]">
+          Total beredar: <b className="text-[#072F1F]">{rupiah(total)}</b> • {rows.length} anggota masih punya pinjaman
+        </p>
       </div>
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-            <tr><th className="px-4 py-2 font-medium">No</th><th className="px-3 py-2 font-medium">Nama</th><th className="px-3 py-2 text-right font-medium">Sisa Pinjaman</th><th className="px-3 py-2 text-right font-medium">Pinjaman Aktif</th></tr>
+      <div className="overflow-x-auto rounded-[18px] border border-[#0B130F]/[0.06] bg-white shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-[#0B130F]/[0.08] bg-[#F8FAF9] text-left text-xs font-bold tracking-[0.05em] text-[#6C7E75] uppercase">
+              <th className="px-5 py-3.5 whitespace-nowrap">No</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">Nama</th>
+              <th className="px-4 py-3.5 text-right whitespace-nowrap">Sisa Pinjaman</th>
+              <th className="px-5 py-3.5 text-right whitespace-nowrap">Pinjaman Aktif</th>
+            </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-[#0B130F]/[0.05]">
             {rows.map(({ m, t }) => (
-              <tr key={m.id} className="border-t">
-                <td className="px-4 py-2.5 text-muted-foreground">#{String(m.code).padStart(2, "0")}</td>
-                <td className="px-3 py-2.5"><Link to="/anggota/$id" params={{ id: m.id }} className="font-medium hover:text-primary hover:underline">{m.name}</Link></td>
-                <td className="px-3 py-2.5 text-right font-medium text-primary">{rupiah(t.remaining)}</td>
-                <td className="px-3 py-2.5 text-right">{t.activeLoans.length}</td>
+              <tr key={m.id} className="transition-colors hover:bg-[#B4F105]/[0.04]">
+                <td className="px-5 py-3.5 font-semibold text-[#6C7E75] whitespace-nowrap">#{String(m.code).padStart(2, "0")}</td>
+                <td className="px-4 py-3.5 whitespace-nowrap">
+                  <Link to="/anggota/$id" params={{ id: m.id }} className="font-bold text-[#0B130F] hover:text-[#072F1F] hover:underline">
+                    {m.name}
+                  </Link>
+                </td>
+                <td className="px-4 py-3.5 text-right font-extrabold text-[#072F1F] tabular-nums whitespace-nowrap">{rupiah(t.remaining)}</td>
+                <td className="px-5 py-3.5 text-right font-bold text-[#0B130F] whitespace-nowrap">{t.activeLoans.length}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">Semua pinjaman lunas! 🎉</td></tr>}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-5 py-8 text-center font-medium text-[#6C7E75]">Semua pinjaman lunas! 🎉</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

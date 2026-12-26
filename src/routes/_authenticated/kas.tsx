@@ -38,15 +38,15 @@ function KasPage() {
   const totalBungaDenda = sum("bunga") + sum("denda");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">Dihitung otomatis dari data anggota • Transparan untuk semua anggota</p>
-          <h1 className="text-4xl">Kas {year}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Total masuk <b className="text-primary">{rupiah(totalMasuk)}</b> • Total keluar{" "}
-            <b className="text-destructive">{rupiah(totalKeluar)}</b> • Bunga + denda{" "}
-            <b className="text-primary">{rupiah(totalBungaDenda)}</b>
+          <p className="text-sm font-medium text-[#6C7E75]">Dihitung otomatis dari data anggota • Transparan untuk semua anggota</p>
+          <h1 className="text-3xl font-extrabold text-[#0B130F] sm:text-4xl">Kas {year}</h1>
+          <p className="mt-2 text-sm text-[#6C7E75]">
+            Total masuk <b className="text-[#072F1F]">{rupiah(totalMasuk)}</b> • Total keluar{" "}
+            <b className="text-[#EF4444]">{rupiah(totalKeluar)}</b> • Bunga + denda{" "}
+            <b className="text-[#072F1F]">{rupiah(totalBungaDenda)}</b>
           </p>
         </div>
         <YearPicker years={years} value={year} onChange={setYear} />
@@ -59,58 +59,56 @@ function KasPage() {
         <Stat tone="primary" label="Saldo akhir" value={rupiah(k.closing)} hint={`Per 31 Des ${year}`} />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-[820px] text-sm">
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-            <tr>
+      <div className="overflow-x-auto rounded-[18px] border border-[#0B130F]/[0.06] bg-white shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
+        <table className="w-full min-w-[820px] border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-[#0B130F]/[0.08] bg-[#F8FAF9] text-left text-xs font-bold tracking-[0.05em] text-[#6C7E75] uppercase">
               {["Bulan", "Simpanan", "Deposit thn", "Angsuran pokok", "Bunga", "Denda", "Pinjaman keluar", "Pembagian Bunga", "Saldo kas"].map((h, i) => (
-                <th key={h} className={i ? "px-3 py-2 text-right font-medium" : "px-4 py-2 font-medium"}>
+                <th key={h} className={i ? "px-4 py-3.5 text-right whitespace-nowrap" : "px-5 py-3.5 whitespace-nowrap"}>
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
-            {k.rows.map((r) => {
-              return (
-                <tr key={r.month} className="border-t transition-colors hover:bg-muted/40">
-                  <td className="px-4 py-2.5 font-medium">{MONTHS[r.month - 1]}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{rupiah(r.simpanan)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{rupiah(r.deposit)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{rupiah(r.pokok)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{rupiah(r.bunga)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{rupiah(r.denda)}</td>
-                  <td className="px-3 py-2.5 text-right font-medium text-destructive tabular-nums">
-                    {r.pinjamanKeluar ? "−" + rupiah(r.pinjamanKeluar) : rupiah(0)}
-                  </td>
-                  <td className="px-3 py-2.5 text-right text-destructive tabular-nums">{rupiah(r.pembagianBunga)}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">{rupiah(r.saldo)}</td>
-                </tr>
-              );
-            })}
-            <tr className="border-t-2 bg-muted/60 font-semibold">
-              <td className="px-4 py-3">Total {year}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("simpanan"))}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("deposit"))}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("pokok"))}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("bunga"))}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{rupiah(sum("denda"))}</td>
-              <td className="px-3 py-3 text-right text-destructive tabular-nums">−{rupiah(sum("pinjamanKeluar"))}</td>
-              <td className="px-3 py-3 text-right text-destructive tabular-nums">{rupiah(sum("pembagianBunga"))}</td>
-              <td className="px-3 py-3 text-right text-primary tabular-nums">{rupiah(k.closing)}</td>
+          <tbody className="divide-y divide-[#0B130F]/[0.05]">
+            {k.rows.map((r) => (
+              <tr key={r.month} className="transition-colors hover:bg-[#B4F105]/[0.04]">
+                <td className="px-5 py-3.5 font-bold text-[#0B130F] whitespace-nowrap">{MONTHS[r.month - 1]}</td>
+                <td className="px-4 py-3.5 text-right text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(r.simpanan)}</td>
+                <td className="px-4 py-3.5 text-right text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(r.deposit)}</td>
+                <td className="px-4 py-3.5 text-right text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(r.pokok)}</td>
+                <td className="px-4 py-3.5 text-right text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(r.bunga)}</td>
+                <td className="px-4 py-3.5 text-right text-[#0B130F] tabular-nums whitespace-nowrap">{rupiah(r.denda)}</td>
+                <td className="px-4 py-3.5 text-right font-semibold text-[#EF4444] tabular-nums whitespace-nowrap">
+                  {r.pinjamanKeluar ? "−" + rupiah(r.pinjamanKeluar) : rupiah(0)}
+                </td>
+                <td className="px-4 py-3.5 text-right font-semibold text-[#EF4444] tabular-nums whitespace-nowrap">{rupiah(r.pembagianBunga)}</td>
+                <td className="px-4 py-3.5 text-right font-extrabold text-[#072F1F] tabular-nums whitespace-nowrap">{rupiah(r.saldo)}</td>
+              </tr>
+            ))}
+            <tr className="border-t-2 border-[#0B130F]/10 bg-[#F8FAF9] font-extrabold text-[#0B130F]">
+              <td className="px-5 py-3.5 whitespace-nowrap">Total {year}</td>
+              <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{rupiah(sum("simpanan"))}</td>
+              <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{rupiah(sum("deposit"))}</td>
+              <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{rupiah(sum("pokok"))}</td>
+              <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{rupiah(sum("bunga"))}</td>
+              <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{rupiah(sum("denda"))}</td>
+              <td className="px-4 py-3.5 text-right text-[#EF4444] tabular-nums whitespace-nowrap">−{rupiah(sum("pinjamanKeluar"))}</td>
+              <td className="px-4 py-3.5 text-right text-[#EF4444] tabular-nums whitespace-nowrap">{rupiah(sum("pembagianBunga"))}</td>
+              <td className="px-4 py-3.5 text-right text-[#072F1F] tabular-nums whitespace-nowrap">{rupiah(k.closing)}</td>
             </tr>
-            <tr className="border-t bg-card font-medium">
-              <td className="px-4 py-2.5 text-muted-foreground">Total masuk</td>
-              <td colSpan={7} className="px-3 py-2.5 text-right text-muted-foreground">
+            <tr className="bg-white font-semibold">
+              <td className="px-5 py-3.5 text-[#6C7E75]">Total masuk</td>
+              <td colSpan={7} className="px-4 py-3.5 text-right text-[#6C7E75]">
                 Simpanan + Deposit + Pokok + Bunga + Denda
               </td>
-              <td className="px-3 py-2.5 text-right font-semibold text-primary tabular-nums">{rupiah(totalMasuk)}</td>
+              <td className="px-4 py-3.5 text-right font-extrabold text-[#072F1F] tabular-nums">{rupiah(totalMasuk)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs font-medium text-[#6C7E75]">
         Rumus: Saldo akhir = Saldo awal + Total masuk − Total keluar. Saldo per bulan di kolom terakhir sudah termasuk saldo awal.
       </p>
     </div>
