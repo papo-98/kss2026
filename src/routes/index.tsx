@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, Asterisk, Clock, Eye, EyeOff, Lock, User } from "lucide-react";
+import { ArrowRight, Clock, Eye, EyeOff, Lock, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usernameToEmail, memberAuthPassword } from "@/lib/koperasi";
+import { KssLogo } from "@/components/kop/KssLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,9 +55,13 @@ function LoginPage() {
       <div className="pointer-events-none absolute -right-12 -bottom-24 size-96 rounded-full bg-[radial-gradient(circle,rgba(180,241,5,0.18)_0%,rgba(180,241,5,0)_70%)]" />
 
       <div className="relative z-10 w-full max-w-[450px] rounded-[24px] border border-[#E9EFEF] bg-white p-7 shadow-[0_20px_50px_rgba(11,19,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_30px_60px_rgba(11,19,15,0.12)] sm:p-10">
-        <div className="mb-4 flex items-center justify-center gap-2.5 text-2xl font-extrabold tracking-tight text-[#051C12]">
-          <Asterisk className="spark-spin-slow size-7 text-[#072F1F]" strokeWidth={2.75} />
-          <span>Koperasi KSS</span>
+        <div className="mb-3 flex flex-col items-center justify-center gap-2 text-center">
+          <div className="grid size-16 place-items-center rounded-[20px] bg-[#F4F6F5] p-2 shadow-sm">
+            <KssLogo className="size-12" />
+          </div>
+          <span className="text-2xl font-extrabold tracking-tight text-[#051C12]">
+            Koperasi KSS
+          </span>
         </div>
 
         <p className="text-center text-sm font-medium text-[#6C7E75]">
