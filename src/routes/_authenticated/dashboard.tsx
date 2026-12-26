@@ -1,3 +1,4 @@
+import { AnnouncementBanner } from "@/components/kop/AnnouncementBanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
