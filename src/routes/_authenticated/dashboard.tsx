@@ -4,8 +4,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Bell, Plus, Search, Users, Wallet } from "lucide-react";
 import { cooperativeBalanceQuery, kopQuery, roleQuery, saveRow } from "@/lib/data";
-import { hitungTunggakan, memberTotals } from "@/lib/koperasi";
-import { rupiah } from "@/lib/koperasi";
+import { hitungTunggakan, memberTotals, rupiah } from "@/lib/koperasi";
 import { DashboardSummary } from "@/components/kop/DashboardSummary";
 import { RecordDialog } from "@/components/kop/RecordDialog";
 import { Button } from "@/components/ui/button";
@@ -36,10 +35,16 @@ function Dashboard() {
   if (!role.isAdmin) {
     const me = data.members.find((m) => m.user_id === role.userId && !m.is_dummy);
     if (!me) return <p className="text-muted-foreground">Akun Anda belum terhubung ke data anggota. Hubungi admin.</p>;
-    return <DashboardSummary data={data} member={me} />;
+    return (
+      <div className="space-y-6">
+        <AnnouncementBanner />
+        <DashboardSummary data={data} member={me} />
+      </div>
+    );
   }
   return (
     <div className="space-y-8">
+      <AnnouncementBanner />
       <AdminGreeting data={data} />
       <DashboardSummary data={data} adminDetails={<AdminOverview />} />
     </div>
