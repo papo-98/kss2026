@@ -1,8 +1,9 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Asterisk, HandCoins, Home, LogOut, PieChart, PiggyBank, Users, Wallet } from "lucide-react";
+import { HandCoins, Home, LogOut, PieChart, PiggyBank, Users, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { kopQuery, roleQuery } from "@/lib/data";
+import { KssLogo } from "./KssLogo";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
@@ -36,8 +37,8 @@ export function AppHeader() {
         aria-label="Navigasi utama"
         className="fixed top-0 left-0 z-30 hidden h-screen w-[260px] flex-col border-r border-white/10 bg-[#051C12] px-5 py-7 lg:flex"
       >
-        <Link to="/dashboard" className="mb-10 flex items-center gap-2.5 pl-2 text-xl font-bold text-white">
-          <Asterisk className="size-6 text-[#B4F105] transition-transform duration-300 hover:rotate-90" strokeWidth={2.75} />
+        <Link to="/dashboard" className="mb-10 flex items-center gap-2.5 pl-1 text-xl font-bold text-white">
+          <KssLogo className="size-8 shrink-0" onDark />
           <span>Koperasi KSS</span>
         </Link>
 
@@ -94,8 +95,8 @@ export function AppHeader() {
       <header className="sticky top-0 z-20 border-b border-black/5 bg-[#F4F6F5]/85 backdrop-blur-md lg:pl-[260px]">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/dashboard" className="flex shrink-0 items-center gap-2.5 lg:hidden">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-[#051C12] text-[#B4F105] shadow-sm">
-              <Asterisk className="size-5" strokeWidth={2.75} />
+            <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-[#051C12] p-1.5 shadow-sm">
+              <KssLogo className="size-full" onDark />
             </span>
             <span className="text-base font-extrabold tracking-tight text-[#051C12]">Koperasi KSS</span>
           </Link>
