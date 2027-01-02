@@ -57,7 +57,7 @@ function LoginPage() {
 
   return (
     <main
-      className="relative grid min-h-[100svh] place-items-center p-5 text-[#f2f4ee]"
+      className="relative grid min-h-[100svh] place-items-center overflow-hidden p-5 text-[#f2f4ee]"
       style={{
         backgroundColor: "#060807",
         backgroundImage: `
@@ -68,6 +68,33 @@ function LoginPage() {
         backgroundSize: "100% 100%, 100% 100%, 28px 28px",
       }}
     >
+      <style>{`
+        @keyframes kss-float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes kss-spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes kss-glow {
+          0%, 100% { box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.72), 0 0 0 0 rgba(197, 251, 63, 0.25); }
+          50% { box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.8), 0 0 36px 4px rgba(197, 251, 63, 0.35); }
+        }
+        @keyframes kss-fade-up {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .kss-float { animation: kss-float 4.8s ease-in-out infinite; }
+        .kss-glow { animation: kss-glow 4.8s ease-in-out infinite; }
+        .kss-spin-slow { animation: kss-spin-slow 24s linear infinite; }
+        .kss-fade-up { opacity: 0; animation: kss-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @media (prefers-reduced-motion: reduce) {
+          .kss-float, .kss-glow, .kss-spin-slow { animation: none; }
+          .kss-fade-up { opacity: 1; animation: none; }
+        }
+      `}</style>
+
       <section
         className="w-full max-w-[920px] rounded-[16px] border border-[#f2f4ee]/[0.09] px-6 pt-7 pb-5 sm:px-10 sm:pt-7 sm:pb-5"
         style={{
@@ -77,7 +104,10 @@ function LoginPage() {
         }}
       >
         {/* HEADER */}
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <header
+          className="kss-fade-up mb-7 flex flex-wrap items-center justify-between gap-4"
+          style={{ animationDelay: "0ms" }}
+        >
           <Link to="/" className="text-xl font-bold tracking-tight text-[#f2f4ee] no-underline">
             Koperasi KSS<span className="text-[#c5fb3f]">.</span>
           </Link>
@@ -87,7 +117,11 @@ function LoginPage() {
         {/* STAGE 2 KOLOM */}
         <div className="grid grid-cols-1 items-center gap-10 pb-7 md:grid-cols-2 md:gap-12">
           {/* KOLOM KIRI: FORM */}
-          <form onSubmit={submit} className="mx-auto flex w-full max-w-[360px] flex-col gap-4 md:mx-0">
+          <form
+            onSubmit={submit}
+            className="kss-fade-up mx-auto flex w-full max-w-[360px] flex-col gap-4 md:mx-0"
+            style={{ animationDelay: "120ms" }}
+          >
             <div>
               <p className="text-[0.72rem] font-semibold tracking-[0.14em] text-[#c5fb3f] uppercase">
                 Akses Anggota
@@ -160,10 +194,12 @@ function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="mt-1 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#c5fb3f] text-sm font-bold text-[#0b1008] transition-all hover:bg-[#d4ff66] disabled:opacity-60"
+              className="group mt-1 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#c5fb3f] text-sm font-bold text-[#0b1008] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d4ff66] hover:shadow-[0_8px_24px_-6px_rgba(197,251,63,0.5)] active:translate-y-0 disabled:opacity-60"
             >
               <span>{busy ? "Memproses…" : "Masuk ke Dashboard"}</span>
-              {!busy && <ArrowRight className="size-4" />}
+              {!busy && (
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+              )}
             </button>
 
             {needsSetup && (
@@ -176,39 +212,46 @@ function LoginPage() {
             )}
           </form>
 
-          {/* KOLOM KANAN: VISUAL LINGKARAN LIME + LOGO KSS */}
-          <div className="order-first grid place-items-center md:order-none">
-            <div
-              className="relative grid size-[210px] place-items-center rounded-full sm:size-[260px] md:size-[280px]"
-              style={{
-                background:
-                  "radial-gradient(circle at 35% 30%, #d4ff66 0%, #c5fb3f 55%, #95c91f 100%)",
-                boxShadow: "0 24px 52px -18px rgba(0, 0, 0, 0.72)",
-              }}
-            >
-              <svg
-                viewBox="0 0 120 120"
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 size-full text-[#0b1008]"
+          {/* KOLOM KANAN: VISUAL LINGKARAN LIME + LOGO KSS (ANIMASI) */}
+          <div
+            className="kss-fade-up order-first grid place-items-center md:order-none"
+            style={{ animationDelay: "220ms" }}
+          >
+            <div className="kss-float">
+              <div
+                className="kss-glow relative grid size-[210px] place-items-center rounded-full sm:size-[260px] md:size-[280px]"
+                style={{
+                  background:
+                    "radial-gradient(circle at 35% 30%, #d4ff66 0%, #c5fb3f 55%, #95c91f 100%)",
+                }}
               >
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="52"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeOpacity="0.22"
-                  strokeDasharray="6 6"
-                />
-              </svg>
-              <KssLogo className="size-[115px] sm:size-[140px] md:size-[155px]" />
+                <svg
+                  viewBox="0 0 120 120"
+                  fill="none"
+                  aria-hidden="true"
+                  className="kss-spin-slow pointer-events-none absolute inset-0 size-full text-[#0b1008]"
+                >
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeOpacity="0.24"
+                    strokeDasharray="6 6"
+                  />
+                </svg>
+                <KssLogo className="size-[115px] transition-transform duration-500 hover:scale-105 sm:size-[140px] md:size-[155px]" />
+              </div>
             </div>
           </div>
         </div>
 
         {/* FOOTER */}
-        <footer className="flex flex-col-reverse items-center justify-between gap-2 border-t border-[#f2f4ee]/[0.14] pt-3.5 text-[0.76rem] text-[#8d9988] sm:flex-row">
+        <footer
+          className="kss-fade-up flex flex-col-reverse items-center justify-between gap-2 border-t border-[#f2f4ee]/[0.14] pt-3.5 text-[0.76rem] text-[#8d9988] sm:flex-row"
+          style={{ animationDelay: "300ms" }}
+        >
           <span>KSS © 2027 — Sehat Keluarganya, Sejahtera Koperasinya</span>
           <span className="font-semibold tracking-[0.08em] uppercase text-[#8d9988]">
             Keluarga Sehat Sejahtera
