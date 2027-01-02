@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { HandCoins, Home, LogOut, PieChart, PiggyBank, Users, Wallet } from "lucide-react";
@@ -34,6 +34,8 @@ export function AppHeader() {
 
   return (
     <>
+      <RouteProgressBar />
+
       <style>{`
         @keyframes kss-icon-pop {
           0% { transform: scale(0.45) translateY(6px); opacity: 0; }
@@ -149,6 +151,59 @@ export function AppHeader() {
       {/* FLOATING CURVED-NOTCH BOTTOM NAVBAR (MOBILE / TABLET) */}
       <NotchBottomNav />
     </>
+  );
+}
+
+/* === PROGRESS BAR ATAS SAAT PINDAH HALAMAN === */
+function RouteProgressBar() {
+  const isLoading = useRouterState({ select: (s) => s.isLoading });
+  const [visible, setVisible] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let trickleTimer: ReturnType<typeof setInterval> | undefined;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+    if (isLoading) {
+      setVisible(true);
+      setProgress(25);
+      trickleTimer = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 90) return prev;
+          return prev + Math.max(1.5, (90 - prev) * 0.14);
+        });
+      }, 180);
+    } else if (visible) {
+      setProgress(100);
+      hideTimer = setTimeout(() => {
+        setVisible(false);
+        setProgress(0);
+      }, 280);
+    }
+
+    return () => {
+      if (trickleTimer) clearInterval(trickleTimer);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, [isLoading, visible]);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 right-0 left-0 z-[100] h-[3.5px] bg-transparent"
+    >
+      <div
+        className="h-full bg-gradient-to-r from-[#072F1F] via-[#B4F105] to-[#d4ff66]"
+        style={{
+          width: `${progress}%`,
+          transition: progress === 100 ? "width 0.2s ease-out, opacity 0.28s ease" : "width 0.25s ease-out",
+          opacity: progress === 100 ? 0 : 1,
+          boxShadow: "0 0 12px rgba(180, 241, 5, 0.85), 0 0 4px rgba(180, 241, 5, 1)",
+        }}
+      />
+    </div>
   );
 }
 
